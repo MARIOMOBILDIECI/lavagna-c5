@@ -1267,6 +1267,23 @@ let pan=null;
 function sposta3(dx,dz){const k=Tre.cam,a=k.az;Tre.segui=null;k.fit=false;k.tx=Math.max(-30,Math.min(30,k.tx+dx*Math.sin(a)+dz*Math.cos(a)*-1));k.tz=Math.max(-20,Math.min(20,k.tz-dx*Math.cos(a)+dz*Math.sin(a)*-1));disegna();}
 cv.addEventListener('contextmenu',e=>{if((d3&&Tre.ok)||Z2.z>1)e.preventDefault();});
 let pan2=null;
+// gesti con due dita, come TacticalPad: pizzicare = zoom, trascinare con due dita = spostarsi, ruotare le due dita = girare (in 3D)
+const DITA=new Map();let gesto=null,dopoGesto=false;
+function dueDita(){const a=[...DITA.values()];return {cx:(a[0][0]+a[1][0])/2,cy:(a[0][1]+a[1][1])/2,d:Math.max(1,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])),ang:Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])};}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;DITA.set(e.pointerId,schermo(e));
+ if(DITA.size===2){e.preventDefault();e.stopImmediatePropagation();orbita=null;pan=null;pan2=null;if(drag){drag=null;}const g=dueDita();
+  gesto={g0:g,last:g,dist:Tre.cam?Tre.cam.dist:40,z:Z2.z};dopoGesto=true;disegna();}
+ else if(DITA.size>2){e.stopImmediatePropagation();}},true);
+cv.addEventListener('pointermove',e=>{if(!DITA.has(e.pointerId))return;DITA.set(e.pointerId,schermo(e));if(!gesto||DITA.size<2){if(dopoGesto)e.stopImmediatePropagation();return;}
+ e.stopImmediatePropagation();const g=dueDita(),L=gesto.last,k=g.d/gesto.g0.d,mx=g.cx-L.cx,my=g.cy-L.cy;
+ if(d3&&Tre.ok){const c=Tre.cam;c.fit=false;Tre.segui=null;c.dist=Math.max(8,Math.min(85,gesto.dist/k));let da=g.ang-L.ang;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;c.az+=da;
+  const f=c.dist/Math.max(200,cv.clientHeight)*1.3;if(mx||my)sposta3(mx*f,my*f);else disegna();}
+ else{const w=verticale()?dimH():dimW(),h=verticale()?dimW():dimH(),v=vista();Z2.z=Math.max(1,Math.min(4,gesto.z*k));
+  if(Z2.z<1.02){zoomReset();}else{if(Z2.cx==null){Z2.cx=(v.x0+v.x1)/2;Z2.cy=(v.y0+v.y1)/2;}const s=calcT(w,h).s*Z2.z;Z2.cx=Math.max(v.x0,Math.min(v.x1,Z2.cx-mx/s));Z2.cy=Math.max(v.y0,Math.min(v.y1,Z2.cy-my/s));}
+  disegna();}
+ gesto.last=g;},true);
+const fineDito=e=>{if(!DITA.has(e.pointerId))return;DITA.delete(e.pointerId);if(DITA.size<2)gesto=null;if(dopoGesto){e.stopImmediatePropagation();orbita=null;drag=null;if(!DITA.size)dopoGesto=false;}};
+cv.addEventListener('pointerup',fineDito,true);cv.addEventListener('pointercancel',fineDito,true);
 cv.addEventListener('wheel',e=>{if(d3&&Tre.ok)return;e.preventDefault();const w=verticale()?dimH():dimW(),h=verticale()?dimW():dimH(),sp=schermo(e),p=[(sp[0]-T.ox)/T.s,(sp[1]-T.oy)/T.s],s0=calcT(w,h).s;
  Z2.z=Math.max(1,Math.min(4,Z2.z*(e.deltaY>0?.9:1.1)));if(Z2.z<1.02){zoomReset();disegna();return;}const s=s0*Z2.z,v=vista();Z2.cx=Math.max(v.x0,Math.min(v.x1,p[0]-(sp[0]-w/2)/s));Z2.cy=Math.max(v.y0,Math.min(v.y1,p[1]-(sp[1]-h/2)/s));disegna();statoTxt('Zoom '+Math.round(Z2.z*100)+'%: tasto destro per spostarti, tasto 0 per tornare normale');},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(!(d3&&Tre.ok)&&e.button===2&&Z2.z>1){e.preventDefault();e.stopImmediatePropagation();cv.setPointerCapture(e.pointerId);pan2=schermo(e);}},true);
@@ -2015,12 +2032,12 @@ window.BARRE_PULSANTI=true;
 // tutte e due le barre (Menu e Strumenti) si aprono in alto, una alla volta: in basso il campo usa tutto lo spazio
 (function(){const ap=document.querySelector('.app'),H=document.querySelector('header'),B=document.querySelector('.basso');if(!ap||!H||!B)return;
  let maxB=0,maxH=0,ult='';const P=['position','top','bottom','left','right','height','min-height','padding'],PH=['position','top','bottom','left','right','transform','z-index','display'];
- const giro=()=>{const g=window._barre,a=g&&g.auto();let k;const sh=B.style;
-  if(a){if(B.offsetHeight)maxB=Math.max(maxB,B.offsetHeight);maxH=Math.max(maxH,H.offsetHeight||0);sh.setProperty('position','fixed','important');sh.setProperty('top','0','important');sh.setProperty('bottom','auto','important');sh.setProperty('left','0','important');sh.setProperty('right','0','important');sh.setProperty('transform','none','important');sh.setProperty('z-index','50','important');
+ const giro=()=>{const g=window._barre,a=g&&g.auto();let k;const sh=B.style;const T5=!!(window.C5TEL&&window.C5TEL());
+  if(a){if(B.offsetHeight)maxB=Math.max(maxB,B.offsetHeight);maxH=Math.max(maxH,H.offsetHeight||0);sh.setProperty('position','fixed','important');sh.setProperty('top',T5?'auto':'0','important');sh.setProperty('bottom',T5?'0':'auto','important');sh.setProperty('left','0','important');sh.setProperty('right','0','important');sh.setProperty('transform','none','important');sh.setProperty('z-index','50','important');
    if(g.aperta(B))sh.removeProperty('display');else sh.setProperty('display','none','important');document.body.classList.add('barreSu');}
   else{PH.forEach(p=>sh.removeProperty(p));document.body.classList.remove('barreSu');}
-  if(a){const t=Math.max(maxB,maxH)+8,b=6;k=t+'|'+b;
-   if(k!==ult){const s=ap.style;s.setProperty('position','fixed','important');s.setProperty('left','0','important');s.setProperty('right','0','important');s.setProperty('top',t+'px','important');s.setProperty('bottom',b+'px','important');s.setProperty('height','auto','important');s.setProperty('min-height','0','important');s.setProperty('padding','0 8px','important');document.body.style.background='#11161d';}}
+  if(a){const t=T5?0:Math.max(maxB,maxH)+8,b=T5?0:6;k=t+'|'+b;
+   if(k!==ult){const s=ap.style;s.setProperty('position','fixed','important');s.setProperty('left','0','important');s.setProperty('right','0','important');s.setProperty('top',t+'px','important');s.setProperty('bottom',b+'px','important');s.setProperty('height','auto','important');s.setProperty('min-height','0','important');s.setProperty('padding',T5?'0':'0 8px','important');document.body.style.background='#11161d';}}
   else{k='no';if(k!==ult){P.forEach(p=>ap.style.removeProperty(p));document.body.style.background='';}}
   if(k!==ult){ult=k;window.dispatchEvent(new Event('resize'));}};
  window._campoGiro=giro;setInterval(giro,100);setTimeout(giro,50);
@@ -2073,6 +2090,87 @@ window.offriCondividi=(nome,blob)=>{const tipo=blob.type||(/\.mp4$/i.test(nome)?
   const y=(m&&m.style.top?parseInt(m.style.top):120)+118;bA.style.top=y+'px';bB.style.top=((s&&s.style.top?parseInt(s.style.top):120)+118)+'px';
   bA.classList.toggle('nasc',!(d2&&vuota('A')));bB.classList.toggle('nasc',!(d2&&vuota('B')));};
  setInterval(giro,250);giro();
+})();
+</script>
+<style>
+/* telefono in orizzontale (come TacticalPad): campo a tutto schermo, barre in una riga sola in basso sopra il campo */
+body.tel{--barH:0px}
+body.tel.auto header{top:auto!important;bottom:-400px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px;padding:3px 6px;transition:bottom .18s ease;box-shadow:0 -6px 22px #0005;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body.tel.auto header.vis{bottom:0!important}
+body.tel header::-webkit-scrollbar,body.tel .tbar::-webkit-scrollbar,body.tel .passi::-webkit-scrollbar{display:none}
+body.tel header h1,body.tel .titHead,body.tel #bUndo,body.tel #bRedo,body.tel #bBarre{display:none!important}
+body.tel header>*,body.tel .tbar>*,body.tel .tbar .tg>*{flex:none!important}
+body.tel .menu{flex-wrap:nowrap;gap:0}
+body.tel .menu>button{min-height:44px;min-width:50px;padding:2px 4px;font-size:10.5px;gap:1px;flex:none}
+body.tel .menu>button svg{width:20px;height:20px}body.tel .menu>button .t3d{font-size:17px;line-height:20px;height:20px}
+body.tel .menu .sep{margin:4px 2px}
+body.tel header>button,body.tel header .seg button{min-height:34px;padding:3px 9px;font-size:12px;white-space:nowrap;flex:none}
+body.tel header .sp{display:none}
+body.tel .basso{gap:4px;align-items:stretch}
+body.tel .modo{flex-direction:row;padding:3px;border-radius:10px;flex:none}
+body.tel .modo button{font-size:11px;min-height:40px;padding:2px 8px;flex-direction:column;gap:1px}
+body.tel .bcont{min-width:0}
+body.tel .tbar{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;padding:2px 4px;border-radius:10px;scrollbar-width:none}
+body.tel .tbar .tg{flex-wrap:nowrap}
+body.tel .tbar>.tg>button,body.tel .tbar .oggW>button{min-width:48px;min-height:44px;padding:2px 3px!important;font-size:10.5px!important;flex:none}
+body.tel .tbar>.tg>button svg,body.tel .tbar .oggW>button svg{width:20px;height:20px}
+body.tel .colW .sw button{width:20px;min-height:20px}
+body.tel .passi{flex-wrap:nowrap;overflow-x:auto;padding:3px 6px;gap:5px;border-radius:10px;scrollbar-width:none}
+body.tel .passi button{min-height:36px;padding:3px 9px;font-size:13px;flex:none}
+body.tel .passi .chips{flex:none;flex-wrap:nowrap}
+body.tel .ogg{position:fixed!important;left:8px!important;top:auto!important;bottom:calc(var(--barH) + 8px)!important;max-height:calc(100vh - var(--barH) - 20px)!important}
+body.tel .mpan{max-height:calc(100vh - var(--barH) - 16px)!important;top:auto!important;bottom:calc(var(--barH) + 8px)!important;left:8px!important;right:auto!important;z-index:70!important}
+body.tel .ogg{z-index:70!important}
+body.tel .tpBtn,body.tel .tpSq{width:54px!important;height:66px!important;font-size:10.5px!important;gap:3px!important;border-width:2px!important}
+body.tel .tpBtn svg{width:26px!important;height:26px!important}body.tel .tpSq i{width:28px!important;height:28px!important;font-size:14px!important}
+body.tel #tpMenu{top:auto!important;bottom:calc(var(--barH) + 10px)!important;left:8px!important}
+body.tel #tpStr{top:auto!important;bottom:calc(var(--barH) + 10px)!important;right:8px!important;left:auto!important}
+body.tel #tpCam{top:56px!important;right:8px!important}
+body.tel #tpSqA{top:56px!important;left:8px!important}body.tel #tpSqB{top:56px!important;right:8px!important}
+body.tel #bEsci,body.tel #undoFlot button{min-height:34px!important;padding:3px 10px!important;font-size:13px!important}
+body.tel #bEsci{top:8px!important;left:8px!important}body.tel #undoFlot{top:8px!important}
+body.tel.camTP.camAperta .camBox{top:56px!important;right:70px!important}
+</style>
+<script>
+// telefono: riconosce lo schermo piccolo, tiene "Campo grande" acceso e misura l'altezza della barra aperta
+(function(){
+ const tel=()=>Math.min(innerWidth,innerHeight)<=520;
+ window.C5TEL=tel;
+ let fatto=false;
+ const giro=()=>{const t=tel();document.body.classList.toggle('tel',t);if(!t)return;
+  const bt=document.getElementById('bBarre');if(!fatto&&bt){fatto=true;if(/NO/.test(bt.textContent))bt.click();}
+  const H=document.querySelector('header'),B=document.querySelector('.basso');let h=0;
+  [H,B].forEach(el=>{if(!el)return;const r=el.getBoundingClientRect();if(r.height&&r.top<innerHeight-4&&r.bottom>innerHeight-r.height-6)h=Math.max(h,innerHeight-r.top);});
+  const v=Math.round(h)+'px';if(document.body.style.getPropertyValue('--barH')!==v)document.body.style.setProperty('--barH',v);};
+ setInterval(giro,150);addEventListener('resize',giro);giro();
+})();
+</script>
+<style>
+#tut3d{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:center;justify-content:center;padding:12px}
+#tut3d .bx{background:#23272d;color:#f1f3f5;border-radius:10px;width:min(640px,100%);box-shadow:0 12px 40px #000a;font-family:Barlow,system-ui,sans-serif}
+#tut3d h3{margin:0;padding:12px 16px;font:600 20px Barlow,sans-serif;border-bottom:1px solid #ffffff22}
+#tut3d .gr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px;border:2px solid #ffffff55;border-radius:6px;padding:12px 6px}
+#tut3d .it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:14px}
+#tut3d svg{width:58px;height:58px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tut3d .pie{display:flex;justify-content:flex-end;padding:10px 14px;border-top:1px solid #ffffff22}
+#tut3d .pie button{min-width:110px;min-height:40px;border:0;border-radius:6px;background:#2f343b;color:#fff;font:600 17px Barlow,sans-serif;cursor:pointer}
+#tpAiuto{position:fixed;z-index:55;width:40px;height:40px;border-radius:50%;border:2px solid #2b2f36;background:#5b6069;color:#fff;font:800 20px Barlow,sans-serif;cursor:pointer;right:10px;bottom:10px;display:none}
+body.tel #tpAiuto{right:70px;bottom:calc(var(--barH) + 22px)}
+@media(max-width:560px){#tut3d .gr{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>
+// Tutorial 3D come TacticalPad: compare la prima volta che si apre il 3D; si riapre con il tasto «?»
+(function(){
+ const mano='<path d="M24 52c-6-4-12-12-14-17-1-3 2-5 4-3l6 6V18a3 3 0 0 1 6 0v14M26 30v-4a3 3 0 0 1 6 0v6M32 30a3 3 0 0 1 6 0v4M38 32a3 3 0 0 1 6 0v10c0 6-3 10-6 12"/>';
+ const V=[['Zoom avanti','<circle cx="24" cy="14" r="4"/><path d="M18 8l-4-4M30 8l4-4M14 4v5M14 4h5M34 4v5M34 4h-5"/>'],['Zoom','<circle cx="24" cy="12" r="3"/><circle cx="34" cy="20" r="3"/><path d="M18 6l3 3M40 26l-3-3"/>'],['Naviga','<path d="M14 8h22M14 8l4-3M14 8l4 3M36 8l-4-3M36 8l-4 3"/><circle cx="22" cy="14" r="3"/><circle cx="30" cy="14" r="3"/>'],['Gira','<path d="M16 12a9 9 0 0 1 16-4M32 8l1-5M32 8l-5-1M34 16a9 9 0 0 1-14 6"/><circle cx="24" cy="14" r="3"/>'],['Seleziona','<circle cx="26" cy="14" r="6"/><circle cx="26" cy="14" r="2.5"/>']];
+ const testo={'Zoom avanti':'Allarga due dita','Zoom':'Avvicina due dita','Naviga':'Trascina con due dita','Gira':'Trascina con un dito o ruota due dita','Seleziona':'Tocca un giocatore'};
+ function mostra(){if(document.getElementById('tut3d'))return;const d=document.createElement('div');d.id='tut3d';
+  d.innerHTML='<div class="bx"><h3>Tutorial 3D</h3><div class="gr">'+V.map(([n,g])=>'<div class="it"><svg viewBox="0 0 52 60">'+g+mano+'</svg><b>'+n+'</b><span style="font-size:12px;color:#c9ced4">'+testo[n]+'</span></div>').join('')+'</div><div class="pie"><button>Ok</button></div></div>';
+  const chiudi=()=>d.remove();d.querySelector('button').onclick=chiudi;d.onclick=e=>{if(e.target===d)chiudi();};document.body.appendChild(d);}
+ window.tutorial3D=mostra;
+ const q=document.createElement('button');q.id='tpAiuto';q.title='Come si usa il 3D';q.textContent='?';q.onclick=mostra;document.body.appendChild(q);
+ let era=false;setInterval(()=>{const is3=(document.querySelector('#dim .on')||{}).dataset?.d==='1';q.style.display=is3?'block':'none';
+  if(is3&&!era){let visto=false;try{visto=localStorage.getItem('c5.tut3d')==='1';localStorage.setItem('c5.tut3d','1');}catch(e){}if(!visto)setTimeout(mostra,600);}era=is3;},300);
 })();
 </script>
 </body>
