@@ -245,6 +245,7 @@ body.auto .lingua{display:block}.lingua.su{top:0;border-radius:0 0 12px 12px}.li
   <i class="sep"></i>
   <button data-m="mEser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Dettagli</span></button>
   <button data-m="mExp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v7h16v-7"/></svg><span>Esporta</span></button>
+  <button data-m="mCond" title="Manda i tuoi esercizi ai colleghi e apri quelli che ti mandano"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>Scambia</span></button>
   <i class="sep"></i>
   <button id="mCampo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/><path d="M2 9h3v6H2M22 9h-3v6h3"/></svg><span>Metà campo</span></button>
   <button id="m3d"><b class="t3d">3D</b><span>Vista 3D</span></button>
@@ -356,6 +357,18 @@ body.auto .lingua{display:block}.lingua.su{top:0;border-radius:0 0 12px 12px}.li
    <div class="row"><button id="bBack">Backup archivio</button><button id="bImp">Importa</button></div>
    <input type="file" id="fImp" accept=".json,application/json" hidden>
    <div class="stato" id="statoExp"></div>
+  </div>
+  <div class="card mpan" id="mCond">
+   <h2>Scambia esercizi</h2>
+   <p class="nota" style="margin:0 0 8px">Manda i tuoi esercizi ai colleghi (WhatsApp, email…) e apri quelli che ti mandano loro.</p>
+   <div class="row"><button id="cAperto" class="pri">Invia l'esercizio aperto</button></div>
+   <div class="nota" style="margin:12px 0 6px;font-weight:600">Oppure scegli dall'archivio</div>
+   <input id="cCerca" class="cerca" placeholder="Cerca per titolo" aria-label="Cerca">
+   <div class="lista" id="cLista" style="max-height:240px"></div>
+   <div class="row"><button id="cInvia">Invia i selezionati</button></div>
+   <div class="row" style="margin-top:12px"><button id="cRicevi">Apri esercizi ricevuti…</button></div>
+   <input type="file" id="fRic" accept=".json,application/json,text/plain" hidden>
+   <div class="stato" id="statoCond"></div>
   </div>
   <div class="card mpan" id="mPronti">
    <h2>Esercizi pronti</h2>
@@ -1668,6 +1681,35 @@ $('fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  try{const j=JSON.parse(await f.text()),v=Array.isArray(j.esercizi)?j.esercizi:[];let n=0;
   for(const x of v){if(!x||typeof x.json!=='string')continue;const id=/^[\w\-]{1,60}$/.test(x.id||'')?x.id:'ex-'+uid();await salvaVoce(id,{...(x.tipo?{tipo:String(x.tipo).slice(0,20)}:{}),...(x.cat?{cat:String(x.cat).slice(0,20)}:{}),title:String(x.title||'').slice(0,120),notes:String(x.notes||'').slice(0,4000),sport:'futsal',updated:+x.updated||Date.now(),json:x.json});n++;}
   $('statoExp').textContent=n+' esercizi importati';}catch(err){$('statoExp').textContent='File non valido';}};
+// ---------- scambio esercizi con i colleghi: un file da mandare su WhatsApp o email, e da aprire per riceverlo ----------
+function fileScambio(v){return JSON.stringify({app:'lavagna-tattica',v:1,tipo:'scambio',esercizi:v.map(x=>({title:x.title||'Senza titolo',notes:x.notes||'',cat:x.cat||'',updated:x.updated||Date.now(),json:x.json}))});}
+function nomeScambio(t){return 'Lavagna C5 - '+(String(t||'esercizi').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'esercizi')+'.json';}
+async function inviaScambio(v,titolo){if(!v.length){$('statoCond').textContent='Scegli almeno un esercizio';return;}
+ await salvaFile(nomeScambio(v.length===1?v[0].title:titolo),new Blob([fileScambio(v)],{type:'application/json'}));
+ $('statoCond').textContent=(v.length===1?'Esercizio pronto: ':v.length+' esercizi pronti: ')+'mandalo al collega con WhatsApp o email.';}
+function listaScambio(){const el=$('cLista'),q=$('cCerca').value.trim().toLowerCase();el.innerHTML='';
+ const v=(archivio||[]).filter(x=>!x.tipo&&(!q||String(x.title||'').toLowerCase().includes(q)));
+ if(!v.length){el.innerHTML='<div class="vuoto">Nessun esercizio salvato</div>';return;}
+ const cat=k=>(CATS_().find(c=>c[0]===(k||''))||[,''])[1];
+ for(const x of v){const r=document.createElement('label');r.className='voce';r.style.cssText='display:flex;gap:10px;align-items:center;cursor:pointer';
+  const c=document.createElement('input');c.type='checkbox';c.value=x.id;c.style.cssText='width:22px;height:22px;flex:none';const t=document.createElement('div');t.innerHTML='<b></b><small></small>';
+  t.querySelector('b').textContent=x.title||'Senza titolo';t.querySelector('small').textContent=cat(x.cat);r.append(c,t);el.appendChild(r);}}
+$('cCerca').oninput=listaScambio;
+document.querySelector('#menu [data-m="mCond"]').addEventListener('click',()=>{$('statoCond').textContent='';listaScambio();});
+$('cAperto').onclick=()=>{const c=corpoDoc();let vuoto=true;try{vuoto=!JSON.parse(c.json).frames.some(f=>f.objs.length||f.draws.length);}catch(e){}
+ if(vuoto){$('statoCond').textContent='La lavagna è vuota: apri o disegna un esercizio';return;}inviaScambio([{...c,title:(c.title||'').trim()||'Esercizio'}]);};
+$('cInvia').onclick=()=>{const ids=[...$('cLista').querySelectorAll('input:checked')].map(i=>i.value);inviaScambio((archivio||[]).filter(x=>ids.includes(x.id)),ids.length+' esercizi');};
+$('cRicevi').onclick=()=>$('fRic').click();
+$('fRic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('statoCond');
+ let j;try{j=JSON.parse(await f.text());}catch(err){st.textContent='Questo file non è un esercizio della lavagna';return;}
+ const v=Array.isArray(j.esercizi)?j.esercizi:[];let n=0,s=0;
+ for(const x of v){if(!x||typeof x.json!=='string')continue;try{JSON.parse(x.json);}catch(err){continue;}
+  let title=String(x.title||'Senza titolo').slice(0,120);const low=t=>String(t||'').trim().toLowerCase();
+  const es=(archivio||[]).find(a=>!a.tipo&&low(a.title)===low(title));let id='ex-'+Date.now().toString(36)+uid();
+  if(es){const r=await scegli('Nel tuo archivio c\'è già «'+title+'». Cosa vuoi fare con quello ricevuto?',[['Sostituisci','sost',true],['Salva come nuovo','nuovo'],['Ignora',null]]);
+   if(!r){s++;continue;}if(r==='sost')id=es.id;else{let k=2;const b=title.replace(/ \(\d+\)$/,'');while((archivio||[]).some(a=>low(a.title)===low(b+' ('+k+')')))k++;title=b+' ('+k+')';}}
+  try{await salvaVoce(id,{...(x.cat?{cat:String(x.cat).slice(0,20)}:{}),title,notes:String(x.notes||'').slice(0,4000),sport:'futsal',updated:Date.now(),json:x.json});n++;}catch(err){st.textContent='Non c\'è più spazio per salvare';return;}}
+ st.textContent=n?(n===1?'Esercizio ricevuto e salvato nell\'archivio: lo trovi in Apri.':n+' esercizi ricevuti e salvati: li trovi in Apri.'):(s?'Nessun esercizio salvato.':'Nel file non ci sono esercizi');listaScambio();};
 // ---------- avvio ----------
 if(d3&&initTre())preset('porta');archivio=locale();lista();pronti();$('dove').textContent='Archivio salvato solo in questo browser.';tutto();
 (async()=>{
@@ -2022,7 +2064,7 @@ window.BARRE_PULSANTI=true;
   {const ap=document.querySelector('.app'),y0=Math.round((ap?ap.getBoundingClientRect().top:0)+64),y=y0+'px',ys=(d3?y0+116:y0)+'px';
    if(bm.style.top!==y)bm.style.top=y;if(bs.style.top!==ys)bs.style.top=ys;bs.style.left=d3?'10px':'auto';bs.style.right=d3?'auto':'10px';
    bc.style.top=y;document.body.style.setProperty('--camTop',(y0+116)+'px');}
-  const cam=a&&d3;bc.classList.toggle('nasc',!cam);document.body.classList.toggle('camTP',cam);bc.classList.toggle('on',cam&&document.body.classList.contains('camAperta'));bm.classList.toggle('nasc',!a);bs.classList.toggle('nasc',!a);bm.classList.toggle('on',a&&g.aperta(g.H));bs.classList.toggle('on',a&&g.aperta(g.B));};
+  const cam=d3;bc.classList.toggle('nasc',!cam);document.body.classList.toggle('camTP',cam);bc.classList.toggle('on',cam&&document.body.classList.contains('camAperta'));bm.classList.toggle('nasc',!a);bs.classList.toggle('nasc',!a);bm.classList.toggle('on',a&&g.aperta(g.H));bs.classList.toggle('on',a&&g.aperta(g.B));};
  bm.onclick=()=>{const g=window._barre;if(!g)return;const v=!g.aperta(g.H);if(v)g.apri(g.B,false);g.apri(g.H,v);giro();window._campoGiro&&window._campoGiro();};
  bs.onclick=()=>{const g=window._barre;if(!g)return;const v=!g.aperta(g.B);if(v)g.apri(g.H,false);g.apri(g.B,v);giro();window._campoGiro&&window._campoGiro();};
  setInterval(giro,200);giro();
@@ -2134,7 +2176,7 @@ body.tel.camTP.camAperta .camBox{top:56px!important;right:70px!important}
 <script>
 // telefono: riconosce lo schermo piccolo, tiene "Campo grande" acceso e misura l'altezza della barra aperta
 (function(){
- const tel=()=>Math.min(innerWidth,innerHeight)<=520;
+ const tel=()=>Math.min(innerWidth,innerHeight)<=520||matchMedia('(pointer:coarse)').matches;
  window.C5TEL=tel;
  let fatto=false;
  const giro=()=>{const t=tel();document.body.classList.toggle('tel',t);if(!t)return;
@@ -2169,7 +2211,7 @@ body.tel #tpAiuto{right:70px;bottom:calc(var(--barH) + 22px)}
   const chiudi=()=>d.remove();d.querySelector('button').onclick=chiudi;d.onclick=e=>{if(e.target===d)chiudi();};document.body.appendChild(d);}
  window.tutorial3D=mostra;
  const q=document.createElement('button');q.id='tpAiuto';q.title='Come si usa il 3D';q.textContent='?';q.onclick=mostra;document.body.appendChild(q);
- let era=false;setInterval(()=>{const is3=(document.querySelector('#dim .on')||{}).dataset?.d==='1';q.style.display=is3?'block':'none';
+ let era=false;const touch=()=>(window.C5TEL&&window.C5TEL())||matchMedia('(pointer:coarse)').matches;setInterval(()=>{const is3=(document.querySelector('#dim .on')||{}).dataset?.d==='1'&&touch();q.style.display=is3?'block':'none';
   if(is3&&!era){let visto=false;try{visto=localStorage.getItem('c5.tut3d')==='1';localStorage.setItem('c5.tut3d','1');}catch(e){}if(!visto)setTimeout(mostra,600);}era=is3;},300);
 })();
 </script>
