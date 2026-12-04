@@ -1349,10 +1349,10 @@ function mettiGruppo(p){const g=GRUPPO,q=g.q,d=2.2,pos=[];
  tool='move';document.querySelectorAll('#tools [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='move'));tutto();statoTxt('Messi in campo '+q+' giocatori: ora puoi spostarli uno a uno con Sposta');}
 $('bGruppo').onclick=e=>{e.stopPropagation();$('ogg').classList.remove('on');apriGruppo();};
 // ---------- impostazioni: nome e colori della squadra (cartelloni del palazzetto 3D) ----------
-const IMP0={squadra:'PESCARA FUTSAL',c1:'#ffffff',c2:'#1e90d6',terreno:'pc'};
+const IMP0={squadra:'PESCARA FUTSAL',c1:'#ffffff',c2:'#1e90d6',terreno:'gc'};
 function impost(){const r=(archivio||[]).find(x=>x.id==='impost');let v=null;if(r){try{v=JSON.parse(r.json||'{}');}catch(e){}}if(!v){try{v=JSON.parse(localStorage.getItem('lav_imp')||'null');}catch(e){}}const o={...IMP0,...(v||{})};o.cols=(Array.isArray(o.cols)&&o.cols.length>=2?o.cols:[o.c1,o.c2]).slice(0,7);o.c1=o.cols[0];o.c2=o.cols[1];return o;}
 const lumC=h=>{const v=parseInt(String(h).slice(1),16)||0;return (.299*(v>>16&255)+.587*(v>>8&255)+.114*(v&255))/255;};
-function disegnaCart(){if(!Tre.cartTex)return;const I=impost(),C=I.cols,n=C.length;Tre.cartTex.forEach(({c,t},k)=>{const x=c.getContext('2d'),bg=C[k%n],f0=C[(k+1)%n],fg=n===2||Math.abs(lumC(f0)-lumC(bg))>.3?f0:(lumC(bg)>.55?'#111111':'#ffffff'),W=c.width,H=c.height;
+function disegnaCart(){if(!Tre.cartTex)return;const I=impost(),C=I.cols,n=C.length;Tre.cartTex.forEach(({c,t},k)=>{const x=c.getContext('2d'),bg=n===2?C[1]:C[k%n],f0=n===2?C[0]:C[(k+1)%n],fg=n===2||Math.abs(lumC(f0)-lumC(bg))>.3?f0:(lumC(bg)>.55?'#111111':'#ffffff'),W=c.width,H=c.height;
  x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.fillRect(0,10,W,8);x.fillRect(0,H-18,W,8);
  const txt=String(I.squadra||'').toUpperCase();let fs=150;x.font='800 '+fs+'px "Barlow Condensed", sans-serif';const mw=x.measureText(txt).width;if(mw>W*.9){fs=Math.floor(fs*W*.9/mw);x.font='800 '+fs+'px "Barlow Condensed", sans-serif';}
  x.textAlign='center';x.textBaseline='middle';x.fillStyle=fg;x.fillText(txt,W/2,H/2+6);t.needsUpdate=true;});
@@ -2238,7 +2238,7 @@ body.tel .colW .sw button{width:20px;min-height:20px}
 body.tel .passi{flex-wrap:nowrap;overflow-x:auto;padding:3px 6px;gap:5px;border-radius:10px;scrollbar-width:none}
 body.tel .passi button{min-height:36px;padding:3px 9px;font-size:13px;flex:none}
 body.tel .passi .chips{flex:none;flex-wrap:nowrap}
-body.tel .passi>*{flex:none}body.tel .passi label{white-space:nowrap}body.tel #bMeta{bottom:calc(var(--barH,0px) + 86px)!important}
+body.tel .passi>*{flex:none}body.tel .passi label{white-space:nowrap}body.tel #bMeta{bottom:calc(var(--barH,0px) + 86px)!important}body.tel .velo{z-index:90!important}body.tel .dlgS{max-height:calc(100vh - 16px);overflow:auto}@media (max-height:500px){body.tel .dlgS{padding:12px 16px;font-size:14px}body.tel .dlgS h2{font-size:18px;margin:0 0 6px!important}body.tel .dlgS p{margin:0 0 10px}body.tel .dlgb button{padding:7px 12px;font-size:14px}body.tel .mpan{font-size:14px}body.tel .mpan h2{font-size:17px;margin:0 0 6px}body.tel .mpan button,body.tel .mpan input,body.tel .mpan select{font-size:14px!important;padding:6px 10px!important;min-height:0!important}}
 body.tel .ogg{position:fixed!important;left:8px!important;top:auto!important;bottom:calc(var(--barH) + 8px)!important;max-height:calc(100vh - var(--barH) - 20px)!important}
 body.tel .mpan{max-height:calc(100vh - var(--barH) - 16px)!important;top:auto!important;bottom:calc(var(--barH) + 8px)!important;left:8px!important;right:auto!important;z-index:70!important}
 body.tel .ogg{z-index:70!important}
