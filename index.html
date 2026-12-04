@@ -1,6 +1,58 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- ACCESSO CON CODICE (04/12/2026): i codici validi sono in codici.json -->
+<style id="c5gate-css">
+html.c5-chiusa body>*:not(#c5gate){display:none!important}
+#c5gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#0d1117;font:16px/1.4 Barlow,system-ui,sans-serif;color:#e6edf3;padding:20px}
+#c5gate .box{width:100%;max-width:380px;background:#161b22;border:1px solid #2a323c;border-radius:14px;padding:26px 22px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#c5gate img{width:84px;height:84px;border-radius:18px}
+#c5gate h1{font:700 26px "Barlow Condensed",sans-serif;margin:12px 0 4px}
+#c5gate p{color:#8b96a2;margin:0 0 16px;font-size:14px}
+#c5gate input{width:100%;font-size:20px;padding:12px;border-radius:10px;border:1px solid #2a323c;background:#0d1117;color:#fff;text-align:center;letter-spacing:2px;text-transform:uppercase}
+#c5gate button{width:100%;margin-top:12px;font:700 18px "Barlow Condensed",sans-serif;padding:12px;border:0;border-radius:10px;background:#e5383b;color:#fff;cursor:pointer}
+#c5gate .disp{font:700 30px "Barlow Condensed",sans-serif;letter-spacing:3px;color:#f4c430;margin:0 0 8px}
+#c5gate button.sec{background:#2a323c;margin:0 0 4px;font-size:15px;padding:9px}
+#c5gate .err{color:#ff7b72;min-height:20px;margin-top:10px;font-size:14px}
+</style>
+<script>
+(function(){
+  var KEY='c5_codice', SALE='lavagna-c5|', DK='c5_dispositivo';
+  var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', DISP=null;
+  try{DISP=localStorage.getItem(DK);}catch(_){}
+  if(!DISP){var r=new Uint32Array(8);crypto.getRandomValues(r);var s=Array.from(r).map(function(x){return A[x%A.length];}).join('');DISP=s.slice(0,4)+'-'+s.slice(4);try{localStorage.setItem(DK,DISP);}catch(_){}}
+  document.documentElement.classList.add('c5-chiusa');
+  function norm(c){return String(c||'').trim().toUpperCase();}
+  function hash(c){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALE+DISP+'|'+norm(c))).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');});}
+  function leggiCodici(){return fetch('codici.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+  function apri(){document.documentElement.classList.remove('c5-chiusa');var g=document.getElementById('c5gate');if(g)g.remove();}
+  function controlla(c){return Promise.all([hash(c),leggiCodici()]).then(function(x){var h=x[0],L=(x[1]&&x[1].codici)||[];var t=L.find(function(e){return e.hash===h;});return t?(t.attivo!==false?'ok':'bloccato'):'no';});}
+  function maschera(msg){
+    function mostra(){
+      if(document.getElementById('c5gate'))return;
+      var d=document.createElement('div');d.id='c5gate';
+      d.innerHTML='<div class="box"><img src="icona-192.png" alt=""><h1>Lavagna tattica C5</h1><p>Questo è il codice del tuo dispositivo. Mandalo a chi ti ha dato la lavagna: ti risponderà con il codice di accesso, valido solo qui.</p><div class="disp" id="c5disp"></div><button class="sec" id="c5copia">Copia codice dispositivo</button><p style="margin-top:16px">Codice di accesso</p><input id="c5cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODICE"><button id="c5ok">Entra</button><div class="err" id="c5err"></div></div>';
+      document.body.appendChild(d);d.querySelector('#c5disp').textContent=DISP;var cp=d.querySelector('#c5copia');cp.onclick=function(){var t=DISP;(navigator.share?navigator.share({text:'Codice dispositivo lavagna C5: '+t}):navigator.clipboard.writeText(t)).then(function(){cp.textContent='Fatto ✔';}).catch(function(){navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){cp.textContent='Copiato ✔';});});};
+      var i=d.querySelector('#c5cod'),b=d.querySelector('#c5ok'),e=d.querySelector('#c5err');
+      e.textContent=msg||'';
+      function vai(){var c=norm(i.value);if(!c)return;b.disabled=true;e.textContent='Controllo…';
+        controlla(c).then(function(s){b.disabled=false;
+          if(s==='ok'){try{localStorage.setItem(KEY,c);}catch(_){} apri();}
+          else e.textContent=(s==='bloccato'?'Questo codice è stato disattivato.':'Codice non valido per questo dispositivo.');
+        }).catch(function(){b.disabled=false;e.textContent='Serve la connessione internet per il primo accesso.';});}
+      b.onclick=vai;i.onkeydown=function(ev){if(ev.key==='Enter')vai();};
+      setTimeout(function(){i.focus();},50);
+    }
+    if(document.body)mostra();else document.addEventListener('DOMContentLoaded',mostra);
+  }
+  var salvato=null;try{salvato=localStorage.getItem(KEY);}catch(_){}
+  if(!salvato){maschera();return;}
+  controlla(salvato).then(function(s){
+    if(s==='ok')apri();
+    else{try{localStorage.removeItem(KEY);}catch(_){} maschera(s==='bloccato'?'Il tuo codice è stato disattivato.':'Il codice non è più valido.');}
+  }).catch(function(){apri();}); // senza internet: entra chi aveva già un codice valido
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lavagna tattica futsal</title>

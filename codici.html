@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lavagna C5 – nuovo codice</title><meta name="robots" content="noindex">
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#0d1117;color:#e6edf3;max-width:640px;margin:30px auto;padding:0 16px}
+input,button{font-size:17px;padding:10px;border-radius:8px;border:1px solid #2a323c}input{width:100%;background:#161b22;color:#fff;margin:4px 0 12px;text-transform:uppercase}
+button{background:#e5383b;color:#fff;border:0;cursor:pointer;font-weight:bold}pre{background:#161b22;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all}
+.big{font-size:28px;font-weight:bold;color:#f4c430;letter-spacing:2px}.err{color:#ff7b72}</style></head><body>
+<h2>Nuovo codice di accesso (un dispositivo)</h2>
+<label>Nome della persona</label><input id="n" placeholder="es. LUCA ROSSI">
+<label>Codice dispositivo che ti ha mandato (es. AB3K-7QPZ)</label><input id="d" placeholder="XXXX-XXXX">
+<button id="g">Crea codice</button> <span class="err" id="e"></span>
+<div id="o" style="display:none">
+<p>Codice di accesso da mandare alla persona (funziona solo sul suo dispositivo):</p><div class="big" id="c"></div>
+<p>Riga da aggiungere in <b>codici.json</b> su GitHub, dentro le parentesi quadre <code>[ ]</code> (se ci sono già altre righe, separale con una virgola):</p>
+<pre id="r"></pre><button id="cp">Copia la riga</button></div>
+<script>
+const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function h(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+g.onclick=async()=>{const nome=n.value.trim().toUpperCase()||'SENZA NOME';const disp=d.value.trim().toUpperCase();
+if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(disp)){e.textContent='Codice dispositivo non valido';return;}e.textContent='';
+const r=new Uint32Array(5);crypto.getRandomValues(r);const cod='C5-'+[...r].map(x=>A[x%A.length]).join('');c.textContent=cod;
+document.getElementById('r').textContent=JSON.stringify({nome,disp,hash:await h('lavagna-c5|'+disp+'|'+cod),attivo:true});o.style.display='block';};
+cp.onclick=()=>navigator.clipboard.writeText(document.getElementById('r').textContent).then(()=>cp.textContent='Copiata ✔');
+</script></body></html>
