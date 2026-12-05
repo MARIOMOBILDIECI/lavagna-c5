@@ -779,7 +779,7 @@ function initTre(){
   const C=new THREE.PerspectiveCamera(40,1,.1,300);
   S.add(new THREE.HemisphereLight(0xeef3ff,0x40444c,1.05));
   const L=new THREE.DirectionalLight(0xffffff,.75);L.position.set(14,32,12);L.castShadow=true;L.shadow.mapSize.set(2048,2048);
-  Object.assign(L.shadow.camera,{left:-28,right:28,top:18,bottom:-18,near:1,far:80});L.shadow.bias=-.0004;S.add(L);
+  Object.assign(L.shadow.camera,{left:-28,right:28,top:18,bottom:-18,near:1,far:80});L.shadow.bias=-.0004;if(matchMedia('(pointer:coarse)').matches){L.shadow.bias=-.0025;L.shadow.normalBias=.06;}S.add(L);
   // pavimento esterno, campo (texture dal disegno 2D), tabelloni, tribune
   const legno=document.createElement('canvas');legno.width=512;legno.height=512;{const g=legno.getContext('2d');for(let i=0;i<32;i++){const l=150+Math.random()*30;g.fillStyle='rgb('+(l+40)+','+(l+5)+','+(l-45)+')';g.fillRect(0,i*16,512,16);g.fillStyle='#0000001a';g.fillRect(0,i*16+15,512,1);for(let k=0;k<3;k++)g.fillRect(Math.random()*512,i*16,1,16);}}
   const tl=new THREE.CanvasTexture(tileParquet('pc'));tl.wrapS=tl.wrapT=THREE.RepeatWrapping;tl.repeat.set(56/8,36/8.125);if('encoding' in tl)tl.encoding=THREE.sRGBEncoding;
