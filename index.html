@@ -786,7 +786,7 @@ function initTre(){
   const fuori=new THREE.Mesh(new THREE.PlaneGeometry(56,36),new THREE.MeshStandardMaterial({map:tl,roughness:.7}));
   {const tm=[new THREE.MeshStandardMaterial({color:'#8e949b',roughness:.95}),new THREE.MeshStandardMaterial({color:'#858b92',roughness:.95})],sc=new THREE.MeshStandardMaterial({color:'#b3b8be',roughness:.9}),
    gr=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;S.add(b);};
-   gr(150,.1,120,new THREE.MeshStandardMaterial({color:'#20252c',roughness:1}),0,-.08,0);
+   gr(150,.1,120,new THREE.MeshStandardMaterial({color:'#20252c',roughness:1}),0,matchMedia('(pointer:coarse)').matches?-.6:-.08,0);
    for(let i=0;i<16;i++){const h=1.1+i*.45,m=tm[i%2];
     gr(62+i*1.7,h,.85,m,0,h/2,18.4+i*.85);gr(62+i*1.7,h,.85,m,0,h/2,-18.4-i*.85);
     gr(.85,h,36.8+i*1.7,m,28.4+i*.85,h/2,0);gr(.85,h,36.8+i*1.7,m,-28.4-i*.85,h/2,0);}
@@ -805,6 +805,8 @@ function initTre(){
   const tex=new THREE.CanvasTexture(off);tex.anisotropy=R.capabilities.getMaxAnisotropy();if('encoding' in tex)tex.encoding=THREE.sRGBEncoding;
   const pav=new THREE.Mesh(new THREE.PlaneGeometry(FULL.x1-FULL.x0,FULL.y1-FULL.y0),new THREE.MeshStandardMaterial({map:tex,roughness:matchMedia('(pointer:coarse)').matches?.9:.38,metalness:matchMedia('(pointer:coarse)').matches?0:.05}));
   pav.rotation.x=-Math.PI/2;pav.position.set((FULL.x0+FULL.x1)/2-20,0,(FULL.y0+FULL.y1)/2-10);pav.receiveShadow=true;S.add(pav);
+  // (05/12/2026) telefono/tablet: il legno non passa sotto il campo (niente chiazze per la poca precisione della profondità)
+  if(matchMedia('(pointer:coarse)').matches){const x0=FULL.x0-20,x1=FULL.x1-20,z0=FULL.y0-10,z1=FULL.y1-10,sh=new THREE.Shape();sh.moveTo(-28,-18);sh.lineTo(28,-18);sh.lineTo(28,18);sh.lineTo(-28,18);sh.lineTo(-28,-18);const ho=new THREE.Path();ho.moveTo(x0,-z1);ho.lineTo(x0,-z0);ho.lineTo(x1,-z0);ho.lineTo(x1,-z1);ho.lineTo(x0,-z1);sh.holes.push(ho);const t2=tl.clone();t2.needsUpdate=true;t2.repeat.set(1/8,1/8.125);fuori.geometry.dispose();fuori.geometry=new THREE.ShapeGeometry(sh);fuori.material.map=t2;fuori.material.needsUpdate=true;fuori.position.y=-.005;}
   const box=(w,h,d,col,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col,roughness:.8}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;S.add(m);return m;};
   // cartelloni con il nome della squadra (si cambia da Impostazioni)
   Tre.cartPan=[];Tre.cartTex=[0,1,2,3,4,5,6].map(()=>{const c=document.createElement('canvas');c.width=1024;c.height=240;const t=new THREE.CanvasTexture(c);if('encoding' in t)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return {c,t};});
