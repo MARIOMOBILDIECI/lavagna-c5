@@ -2531,13 +2531,13 @@ function svgBarre(dati,o){o=o||{};const W=o.w||640,H=o.h||200,pl=40,pr=o.dx?40:1
 function svgLinea(pts,o){o=o||{};const W=o.w||520,H=o.h||170,pl=44,pr=34,pt=12,pb=26;if(!pts.length)return '<p class="paVuoto">Nessun dato.</p>';
  const vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*0.15||Math.abs(mx)*0.05||1,lo=mn-pad,hi=mx+pad,n=pts.length;
  const X=i=>pl+(n===1?(W-pl-pr)/2:(W-pl-pr)*i/(n-1)),Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
- let s='<svg class="paSvg" viewBox="0 0 '+W+' '+H+'">';for(let i=0;i<=3;i++){const v=hi-(hi-lo)*i/3,y=Y(v);s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-4)+'" y="'+(y+4)+'" text-anchor="end">'+f1(v,o.d||0)+'</text>';}
+ let s='<svg class="paSvg" viewBox="0 0 '+W+' '+H+'">';for(let i=0;i<=3;i++){const v=hi-(hi-lo)*i/3,y=Y(v);s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-4)+'" y="'+(y+4)+'" text-anchor="end">'+(o.fmt?o.fmt(v):f1(v,o.d||0))+'</text>';}
  s+='<path d="'+pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')+'" fill="none" stroke="'+(o.c||'#2a6f97')+'" stroke-width="2.5"/>';
- pts.forEach((p,i)=>{s+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="4" fill="'+(o.c||'#2a6f97')+'"><title>'+esc(p.l)+': '+f1(p.v,o.d||0)+'</title></circle><text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(p.l)+'</text>';});
+ pts.forEach((p,i)=>{s+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="4" fill="'+(o.c||'#2a6f97')+'"><title>'+esc(p.l)+': '+(o.fmt?o.fmt(p.v):f1(p.v,o.d||0))+'</title></circle><text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(p.l)+'</text>';});
  return s+'</svg>';}
 
 // ---------- finestra ----------
-const TABS=[['cru','Cruscotto'],['car','Carichi RPE'],['ben','Benessere'],['test','Test'],['gioc','Giocatori'],['per','Periodizzazione'],['inf','Infortuni'],['rep','Report']];
+const TABS=[['cru','Cruscotto'],['lav','Piscina e palestra'],['car','Carichi RPE'],['ben','Benessere'],['test','Test'],['gioc','Giocatori'],['per','Periodizzazione'],['inf','Infortuni'],['rep','Report']];
 let tab='cru',aperto=false,giorno=oggi();
 const W=document.createElement('div');W.id='prepA';
 W.innerHTML='<div class="paH"><h2>Preparazione atletica</h2><div class="paTab" id="paTab">'+TABS.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><span style="flex:1"></span><button id="paX">Torna alla lavagna</button></div><div class="paB" id="paB"></div>';
@@ -2550,7 +2550,7 @@ window.addEventListener('lav-arch',()=>{if(aperto&&!document.querySelector('.vel
 function modale(html,cl){const v=document.createElement('div');v.className='velo';const m=document.createElement('div');m.className='dlgS edS paM'+(cl?' '+cl:'');m.innerHTML=html;v.appendChild(m);v.onclick=e=>{if(e.target===v)v.remove();};document.body.appendChild(v);return {m,chiudi:()=>v.remove()};}
 function render(){if(!aperto)return;const b=$('paB');b.innerHTML='';document.querySelectorAll('#paTab button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
  const G=giocatori();if(!G.length&&tab!=='per'){b.innerHTML='<div class="paC"><h3>Prima serve la rosa</h3><p class="paNota">Inserisci i giocatori in <b>Allenamenti → Rosa e presenze</b>: la preparazione atletica usa la stessa rosa.</p></div>';return;}
- try{({cru:rCru,car:rCar,ben:rBen,test:rTest,gioc:rGioc,per:rPer,inf:rInf,rep:rRep})[tab](b,G);}catch(e){b.innerHTML='<div class="paC"><p>Errore: '+esc(e.message)+'</p></div>';console.error(e);}}
+ try{({cru:rCru,lav:rLav,car:rCar,ben:rBen,test:rTest,gioc:rGioc,per:rPer,inf:rInf,rep:rRep})[tab](b,G);}catch(e){b.innerHTML='<div class="paC"><p>Errore: '+esc(e.message)+'</p></div>';console.error(e);}}
 function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
 const giornoBar=(lab)=>'<label class="paNota">'+lab+'</label><input type="date" data-g value="'+giorno+'"><button data-gg="-1">◀</button><button data-gg="0">Oggi</button><button data-gg="1">▶</button>';
 function legaGiorno(c){const i=c.querySelector('[data-g]');if(i)i.onchange=()=>{if(i.value){giorno=i.value;render();}};c.querySelectorAll('[data-gg]').forEach(b=>b.onclick=()=>{const n=+b.dataset.gg;giorno=n?add(giorno,n):oggi();render();});}
@@ -2593,8 +2593,8 @@ function rCar(b,G){const g=giorno,sed=cal().filter(x=>x.data===g).sort((a,b)=>St
  const L=k.querySelector('[data-l]');
  if(!sed.length)L.innerHTML='<p class="paNota">Nessuna seduta in calendario per questo giorno.</p>';
  for(const s of sed){const r=R.find(x=>x.cal===s.id),tit=s.partita?'⚽ Partita'+(s.partita.avv?' – '+s.partita.avv:''):s.title,n=r?Object.values(r.righe||{}).filter(v=>num(v.rpe)!=null).length:0;
-  const d=el('<div class="paK" style="cursor:pointer"><span>'+esc(s.turno||'')+(s.ora?' · '+esc(s.ora):'')+'</span><b style="font-size:21px">'+esc(tit)+'</b><i>'+durJ(s)+' min · '+(r?'RPE inserito per '+n+' giocatori':'RPE da inserire')+'</i></div>');
-  d.onclick=()=>edRpe(r||{data:g,turno:s.turno||'',cal:s.id,titolo:tit,min:durJ(s),righe:{}},s,G);L.appendChild(d);}
+  const d=el('<div class="paK" style="cursor:pointer"><span>'+esc(s.turno||'')+(s.ora?' · '+esc(s.ora):'')+'</span><b style="font-size:21px">'+esc(tit)+'</b><i>'+Math.round(durJ(s))+' min · '+(r?'RPE inserito per '+n+' giocatori':'RPE da inserire')+'</i></div>');
+  d.onclick=()=>edRpe(r||{data:g,turno:s.turno||'',cal:s.id,titolo:tit,min:Math.round(durJ(s)),righe:{}},s,G);L.appendChild(d);}
  k.querySelector('[data-lib]').onclick=()=>edRpe({data:g,turno:'',cal:null,titolo:'Seduta extra',min:60,righe:{}},null,G);
  c.appendChild(k);
  // storico
@@ -2840,6 +2840,181 @@ function pdfGioc(x,d){const P=nuovoPdf();if(!P)return;let y=testa(P,x.nome,(RUOL
   y=tabella(P,y,['Esercizio','Serie','Rip./tempo','Carico','Rec.','Freq.','Note'],(pr.righe||[]).map(r=>[r.es,r.s,r.rp,r.car,r.rec,r.freq,r.nt]),[50,14,26,26,16,20,40]);}
  if(d.I.length){P.setFont('helvetica','bold');P.setFontSize(12);P.text('Infortuni',12,y);y+=6;y=tabella(P,y,['Data','Sede','Tipo','Fase','Giorni fuori'],d.I.map(i=>[dIt(i.data),i.sede,i.tipo,FASI[(+i.fase||1)-1],giorniFuori(i)]),[24,40,36,60,24]);}
  piede(P);P.save('Scheda_'+x.nome.replace(/[^A-Za-z0-9]+/g,'_')+'.pdf');}
+
+// ---------- PISCINA E PALESTRA (07/12/2026): sedute professionali, rilevazione tempi e carichi ----------
+const LT=[['piscina','Piscina'],['palestra','Palestra']];
+const PTIPI=[['sl','Stile libero','#1c7ed6'],['and','Andature nuotando','#7048e8'],['rit','Cambi di ritmo','#d6336c'],['apn','Apnea','#0b7285'],['gam','Gambe / braccia','#2b8a3e'],['acq','Corsa in acqua','#e67700'],['rec','Riscaldamento / defaticamento','#868e96']];
+const ZONE=[['A1','A1 · aerobico lento (recupero)','#82c91e'],['A2','A2 · aerobico medio','#40c057'],['B1','B1 · soglia anaerobica','#fab005'],['B2','B2 · massimo consumo di ossigeno','#fd7e14'],['C1','C1 · tolleranza lattacida','#f03e3e'],['C2','C2 · velocità','#c2255c'],['AP','Apnea / ipossia','#0b7285']];
+const ANDATURE=['Cambi di ritmo: 1 vasca veloce / 1 lenta','Cambi di ritmo: 2 vasche veloci / 2 lente','Cambi di ritmo nella vasca: 12,5 m veloci / 12,5 m lenti','Progressivo: ogni vasca più veloce','Crawl testa alta (stile pallanuoto)','Stile libero a pugni chiusi','Stile libero con gambe a delfino','Stile libero con cambi di direzione (giro boa)','Stile libero respirazione ogni 3 bracciate','Stile libero respirazione ogni 5 bracciate','Stile libero respirazione ogni 7 bracciate','Scatti da fermo 12,5 m','Partenze in acqua e scatto','Dorso','Rana','Gambe con tavoletta','Gambe a delfino sul fianco','Braccia con pull-buoy','Sculling (remata)','Apnea dinamica (metri sott\'acqua)','Apnea con uscita a metà vasca','Corsa in acqua alta (aqua jogging)','Skip in acqua alta','Calciata in acqua alta'];
+const GRUPPI=[['att','Attivazione','#868e96'],['for','Forza','#1c7ed6'],['pot','Potenza','#e8590c'],['pre','Prevenzione','#2b8a3e'],['cor','Core','#7048e8'],['mob','Mobilità','#0b7285']];
+const ESPAL=['Back squat','Front squat','Hip thrust','Stacco rumeno','Affondi bulgari','Step up','Leg press','Nordic hamstring','Copenhagen adduction','Single leg RDL','Calf raise','Jump squat','Countermovement jump','Salti sul box','Balzi monopodalici','Power clean','Panca piana','Trazioni','Rematore','Plank frontale','Plank laterale','Pallof press','Dead bug','Mobilità anche','Mobilità caviglie'];
+const tSec=v=>{if(v==null)return null;let s=String(v).trim().replace(',','.').replace(/"$/,'');if(!s)return null;const m=s.match(/^(\d+)[:'](\d{1,2}(?:\.\d+)?)$/);if(m)return +m[1]*60+(+m[2]);const n=parseFloat(s);return isFinite(n)?n:null;};
+const tFmt=s=>{if(s==null||!isFinite(s))return '–';const m=Math.floor(s/60),r=s-m*60;return m?m+':'+(r<10?'0':'')+r.toFixed(r%1?1:0):r.toFixed(r%1?1:0)+'"';};
+const durH=min=>{min=Math.round(min);return min>=60?Math.floor(min/60)+' h '+(min%60)+'\'':min+'\'';};
+const VEL={rit:38,sl:33,and:45,apn:40,gam:45,acq:60,rec:40};// secondi per vasca da 25 m se non c'è il tempo
+function calcP(r,vasca){const v=num(r.vasche)||0,rip=num(r.rip)||1,se=num(r.serie)||1,met=v*vasca*rip*se;
+ const tr=tSec(r.tempo)!=null?tSec(r.tempo):(v?v*(VEL[r.tipo]||40)*vasca/25:(num(r.durata)||0)*60);
+ const pa=tSec(r.part),rec=num(r.rec)||0,rs=num(r.recS)||0;
+ const sec=pa?se*rip*pa+(se-1)*rs:se*rip*tr+se*(rip-1)*rec+(se-1)*rs;return {met,min:sec/60};}
+function calcG(r){const se=num(r.serie)||0,rp=String(r.rip||''),rec=num(r.rec)||0,kg=num(r.carico),n=parseInt(rp)||0;
+ const lav=/'$/.test(rp.trim())?(parseFloat(rp)||1)*60:/"|sec|s$/.test(rp)?(parseFloat(rp)||30):Math.max(20,n*4);return {min:se?(se*lav+(se-1)*rec)/60+0.5:0,vol:kg&&n&&se?kg*n*se:null};}
+const R1=(tipo,des,vasche,rip,serie,tempo,part,rec,recS,zona,note)=>({tipo,des,vasche,rip,serie,tempo,part,rec,recS,zona,note:note||''});
+const G1=(gruppo,es,serie,rip,carico,rec,tut,rir,note)=>({gruppo,es,serie,rip,carico,rec,tut,rir,note:note||''});
+const PARTI=[['risc','Riscaldamento','#868e96'],['all','Allungamento e mobilità','#0b7285'],['pal','Forza esplosiva / palestra','#e8590c'],['pis','Piscina','#1c7ed6']];
+const PN=t=>(PARTI.find(x=>x[0]===t)||PARTI[2]);
+function parti(s){if(Array.isArray(s.parti))return s.parti;if(s.righe)return [{t:s.lav==='piscina'?'pis':'pal',righe:s.righe}];return [];}
+function vasRow(r){return (num(r.vasche)||0)*(num(r.rip)||1)*(num(r.serie)||1);}
+function totali(s){const v=s.vasca||25;let met=0,vas=0,min=0,ser=0,vol=0;const zz={},gg={};
+ for(const p of parti(s))for(const r of p.righe||[]){if(p.t==='pis'){const c=calcP(r,v);met+=c.met;min+=c.min;vas+=vasRow(r);if(c.met)zz[r.zona||'–']=(zz[r.zona||'–']||0)+c.met;}
+  else{const c=calcG(r);min+=c.min;if(c.vol)vol+=c.vol;ser+=num(r.serie)||0;gg[r.gruppo||'for']=(gg[r.gruppo||'for']||0)+(num(r.serie)||0);}}
+ return {met,vas,min,ser,vol,zz,gg};}
+const MOD_LAV=[
+ {titolo:'Seduta tipo – forza esplosiva + piscina 50 vasche',vasca:25,obiettivo:'Primi giorni di preparazione: attivazione, allungamento, forza esplosiva a secco e poi piscina con apnee e cambi di ritmo.',parti:[
+  {t:'risc',righe:[G1('att','Corsa lenta e andature (skip, calciata, laterali)','1','8\'','','','','','')]},
+  {t:'all',righe:[G1('mob','Allungamento dinamico arti inferiori','1','6\'','','','','',''),G1('mob','Mobilità anche e caviglie','2','8','','30','','','')]},
+  {t:'pal',righe:[G1('pot','Squat jump','3','6','peso corporeo','90','massima velocità','',''),G1('pot','Balzi alternati','3','8','','90','','',''),G1('pot','Salti sul box','3','5','','90','','',''),G1('pre','Copenhagen adduction','2','6 per lato','','60','','','')]},
+  {t:'pis',righe:[R1('rec','Stile libero sciolto','6','1','1','','','','','A1'),R1('rit','Cambi di ritmo: 1 vasca veloce / 1 lenta','2','6','1','','','','','B1'),R1('apn','Apnea con uscita a metà vasca','1','6','1','','','45','','AP','sempre sorvegliati'),R1('sl','Stile libero ritmo medio','4','4','1','','','30','','A2'),R1('and','Crawl testa alta (stile pallanuoto)','1','4','1','','0:40','','','A2'),R1('rec','Dorso sciolto','6','1','1','','','','','A1')]}]},
+ {titolo:'Seduta tipo – palestra + piscina 80 vasche',vasca:25,obiettivo:'Fine del blocco di preparazione: forza in palestra e piscina a volume pieno con cambi di ritmo e apnee.',parti:[
+  {t:'risc',righe:[G1('att','Cyclette o corsa lenta','1','8\'','','','','','')]},
+  {t:'all',righe:[G1('mob','Allungamento dinamico','1','6\'','','','','','')]},
+  {t:'pal',righe:[G1('for','Back squat','4','5','80% 1RM','150','3-1-X','RIR 2',''),G1('for','Hip thrust','3','8','','90','','RIR 2',''),G1('pre','Nordic hamstring','3','5','peso corporeo','90','eccentrica 4"','',''),G1('cor','Plank laterale','3','30"','','30','','','per lato')]},
+  {t:'pis',righe:[R1('rec','Stile libero sciolto','8','1','1','','','','','A1'),R1('rit','Cambi di ritmo: 2 vasche veloci / 2 lente','4','5','1','','','','','B1'),R1('sl','Stile libero','2','8','2','0:45','1:05','','120','B2'),R1('apn','Apnea con uscita a metà vasca','1','8','1','','','45','','AP','sempre sorvegliati'),R1('and','Stile libero respirazione ogni 5 bracciate','1','6','1','','0:40','','','AP'),R1('rec','Dorso sciolto','6','1','1','','','','','A1')]}]},
+ {titolo:'Piscina – Aerobico intermittente (B2)',vasca:25,obiettivo:'Potenza aerobica con ripetute brevi e partenza fissa.',parti:[{t:'pis',righe:[R1('rec','Stile libero progressivo','8','1','1','','','','','A1'),R1('sl','Stile libero','2','8','2','0:45','1:05','','120','B2'),R1('and','Crawl testa alta (stile pallanuoto)','1','6','1','','0:40','','','A2'),R1('rec','Dorso sciolto','4','1','1','','','','','A1')]}]},
+ {titolo:'Palestra – Potenza e prevenzione',vasca:25,obiettivo:'Esplosività e prevenzione di flessori e adduttori.',parti:[{t:'pal',righe:[G1('pot','Jump squat','4','5','30% 1RM','120','massima velocità','',''),G1('pot','Countermovement jump','3','5','peso corporeo','90','','',''),G1('pre','Copenhagen adduction','3','6 per lato','','90','','',''),G1('pre','Single leg RDL','3','8 per gamba','manubrio','60','3-0-1','',''),G1('cor','Pallof press','3','10 per lato','elastico','45','','','')]}]}];
+
+let sotto='sed';
+function rLav(b,G){const c=el('<div></div>');c.innerHTML='<div class="paBar"><div class="paTab"><button data-v="sed">Sedute</button><button data-v="tmp">Tempi e carichi rilevati</button></div></div>';
+ c.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x.dataset.v===sotto);x.onclick=()=>{sotto=x.dataset.v;render();};});
+ b.appendChild(c);if(sotto==='tmp')rTempi(b,G);else rSedute(b);}
+function riass(s){const t=totali(s),P=parti(s);return P.map(p=>PN(p.t)[1].split(' ')[0]).join(' + ')+(t.vas?' · '+f1(t.vas)+' vasche ('+f1(t.met)+' m)':'');}
+function rSedute(b){const S=recs('pal').sort((a,b)=>String(a.titolo||a.title).localeCompare(String(b.titolo||b.title)));
+ const c=el('<div class="paC"><h3>Sedute del preparatore <small>riscaldamento · allungamento · forza esplosiva o palestra · piscina</small></h3><div class="paBar"><button class="pri" data-n>+ Nuova seduta</button><select data-m><option value="">Parti da un modello…</option>'+MOD_LAV.map((x,i)=>'<option value="'+i+'">'+esc(x.titolo)+'</option>').join('')+'</select><button data-prog>📈 Progressione vasche (es. da 50 a 80)</button></div><div class="paW"><table class="paT"><thead><tr><th>Seduta</th><th>Parti</th><th class="n">Vasche</th><th class="n">Durata stimata</th><th>Obiettivo</th></tr></thead><tbody></tbody></table></div></div>');
+ const tb=c.querySelector('tbody');if(!S.length)tb.innerHTML='<tr><td colspan="5" class="paVuoto">Nessuna seduta. Parti dal modello «Seduta tipo – forza esplosiva + piscina 50 vasche» e adattalo.</td></tr>';
+ for(const s of S){const t=totali(s);const tr=el('<table><tr class="paCl"><td><b>'+esc(s.titolo||s.title)+'</b></td><td>'+parti(s).map(p=>'<span class="paBdg" style="background:'+PN(p.t)[2]+';margin:1px">'+PN(p.t)[1].split(' ')[0]+'</span>').join(' ')+'</td><td class="n">'+(t.vas?f1(t.vas):'–')+'</td><td class="n">'+durH(t.min)+'</td><td class="paNota">'+esc(s.obiettivo||'')+'</td></tr></table>').querySelector('tr');tr.onclick=()=>edLav(s);tb.appendChild(tr);}
+ c.querySelector('[data-n]').onclick=()=>edLav({titolo:'',obiettivo:'',vasca:25,parti:[{t:'risc',righe:[]},{t:'all',righe:[]},{t:'pal',righe:[]},{t:'pis',righe:[]}]});
+ c.querySelector('[data-m]').onchange=e=>{const m=MOD_LAV[+e.target.value];if(m)edLav(copia(m));};
+ c.querySelector('[data-prog]').onclick=()=>progressione(S);
+ b.appendChild(c);}
+const FP=['tipo','des','vasche','rip','serie','tempo','part','rec','recS','zona','note'],FG=['gruppo','es','serie','rip','carico','rec','tut','rir','note'];
+function edLav(s){s=copia(s);s.parti=copia(parti(s));delete s.lav;delete s.righe;
+ const {m,chiudi}=modale('<h2>'+(s.id?'Seduta':'Nuova seduta')+'</h2><div class="paFl"><div class="s3"><label>Titolo</label><input data-k="titolo" placeholder="es. Preparazione – giorno 3"></div><div class="s1" style="grid-column:span 1"><label>Vasca (m)</label><select data-k="vasca"><option>25</option><option>33</option><option>50</option></select></div><div class="s2"><label>Obiettivo</label><input data-k="obiettivo"></div></div>'+
+  '<datalist id="paAnd">'+ANDATURE.map(a=>'<option value="'+esc(a)+'">').join('')+'</datalist><datalist id="paEs">'+ESPAL.map(a=>'<option value="'+esc(a)+'">').join('')+'</datalist>'+
+  '<div data-parti></div><div class="paBar" style="margin-top:8px"><select data-ap><option value="">+ Aggiungi una parte…</option>'+PARTI.map(p=>'<option value="'+p[0]+'">'+p[1]+'</option>').join('')+'</select><span style="flex:1"></span><b data-tot style="font-size:16px"></b></div><div data-graf></div>'+
+  '<p class="paNota">Piscina: tempo e partenza come 1:05 (minuti:secondi) o 45 (secondi); con «Partenza ogni» la durata si calcola dalla partenza, senza tempo si stima una velocità media. Le apnee vanno fatte sempre con sorveglianza a bordo vasca e senza iperventilare prima. Palestra: ripetizioni come numero (5) o tempo (30" o 8\').</p>'+
+  '<div class="paFl" style="margin-top:6px"><div class="s2"><label>Metti nel calendario: data</label><input type="date" data-cd></div><div class="s2"><label>Turno</label><select data-ct><option value="mattina">Mattina</option><option value="pomeriggio">Pomeriggio</option></select></div><div class="s2" style="display:flex;align-items:end"><button data-cal style="width:100%">📅 Salva e metti nel calendario</button></div></div>'+
+  '<div class="dlgb">'+(s.id?'<button data-del style="margin-right:auto;color:#c0262d">Elimina</button><button data-dup>Duplica</button>':'')+'<button data-pdf>PDF</button><button data-no>Chiudi</button><button class="pri" data-ok>Salva seduta</button></div>');
+ const q=x=>m.querySelector(x);m.querySelectorAll('[data-k]').forEach(i=>i.value=s[i.dataset.k]!=null?s[i.dataset.k]:'');q('[data-cd]').value=giorno;
+ const box=q('[data-parti]');
+ function riga(tb,P,r){const tr=document.createElement('tr');
+  tr.innerHTML=P?'<td><select data-c="tipo" style="min-width:130px">'+PTIPI.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select></td><td><input data-c="des" list="paAnd" style="min-width:220px"></td><td><input data-c="vasche" inputmode="decimal" style="min-width:50px"></td><td><input data-c="rip" inputmode="numeric" style="min-width:50px"></td><td><input data-c="serie" inputmode="numeric" style="min-width:46px"></td><td><input data-c="tempo" placeholder="0:45"></td><td><input data-c="part" placeholder="1:05"></td><td><input data-c="rec" inputmode="numeric"></td><td><input data-c="recS" inputmode="numeric"></td><td><select data-c="zona">'+ZONE.map(z=>'<option value="'+z[0]+'">'+z[0]+'</option>').join('')+'</select></td><td><input data-c="note" style="min-width:130px"></td><td class="n" data-va></td><td class="n" data-mi></td><td><button data-x>✕</button></td>'
+   :'<td><select data-c="gruppo" style="min-width:120px">'+GRUPPI.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select></td><td><input data-c="es" list="paEs" style="min-width:220px"></td><td><input data-c="serie" inputmode="numeric" style="min-width:46px"></td><td><input data-c="rip"></td><td><input data-c="carico" placeholder="kg o % 1RM"></td><td><input data-c="rec" inputmode="numeric"></td><td><input data-c="tut" placeholder="3-1-X"></td><td><input data-c="rir" placeholder="RIR 2"></td><td><input data-c="note" style="min-width:130px"></td><td class="n" data-mi></td><td><button data-x>✕</button></td>';
+  (P?FP:FG).forEach(k=>tr.querySelector('[data-c='+k+']').value=r[k]!=null?r[k]:'');if(P&&!r.zona)tr.querySelector('[data-c=zona]').value='A2';
+  tr.querySelector('[data-x]').onclick=()=>{tr.remove();calc();};tb.appendChild(tr);}
+ function parte(p){const P=p.t==='pis',X=PN(p.t);const d=el('<div class="paC" style="margin-top:10px;border-left:5px solid '+X[2]+'" data-t="'+p.t+'"><h3>'+X[1]+' <small data-st></small></h3><div class="paW"><table class="paT"><thead><tr>'+(P?['Tipo','Esercizio / andatura','Vasche per rip.','Rip.','Serie','Tempo obiettivo','Partenza ogni','Rec. rip. (s)','Rec. serie (s)','Zona','Note','Vasche','Min','']:['Gruppo','Esercizio','Serie','Rip. / tempo','Carico','Rec. (s)','Esecuzione','Intensità','Note','Min','']).map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class="paBar" style="margin-top:6px"><button data-r>+ Riga</button><button data-su title="Sposta su">▲</button><button data-giu title="Sposta giù">▼</button><button data-tp style="color:#c0262d">Togli parte</button></div></div>');
+  const tb=d.querySelector('tbody');(p.righe&&p.righe.length?p.righe:[P?R1('sl','','2','4','1','','','','','A2'):G1(p.t==='risc'?'att':p.t==='all'?'mob':'pot','','1','','','','','','')]).forEach(r=>riga(tb,P,r));
+  d.querySelector('[data-r]').onclick=()=>{riga(tb,P,P?R1('sl','','2','4','1','','','','','A2'):G1(p.t==='risc'?'att':p.t==='all'?'mob':'pot','','3','6','','60','','',''));calc();};
+  d.querySelector('[data-tp]').onclick=()=>{if(confirm('Togliere la parte «'+X[1]+'»?')){d.remove();calc();}};
+  d.querySelector('[data-su]').onclick=()=>{if(d.previousElementSibling)box.insertBefore(d,d.previousElementSibling);};
+  d.querySelector('[data-giu]').onclick=()=>{if(d.nextElementSibling)box.insertBefore(d.nextElementSibling,d);};
+  box.appendChild(d);}
+ s.parti.forEach(parte);
+ const leggi=()=>[...box.querySelectorAll('[data-t]')].map(d=>{const P=d.dataset.t==='pis';return {t:d.dataset.t,righe:[...d.querySelectorAll('tbody tr')].map(tr=>{const o={};(P?FP:FG).forEach(k=>o[k]=tr.querySelector('[data-c='+k+']').value.trim());return o;}).filter(o=>P?(o.des||o.vasche):o.es)};});
+ function calc(){const v=num(q('[data-k=vasca]').value)||25;
+  box.querySelectorAll('[data-t]').forEach(d=>{const P=d.dataset.t==='pis';let mi=0,va=0;d.querySelectorAll('tbody tr').forEach(tr=>{const o={};(P?FP:FG).forEach(k=>o[k]=tr.querySelector('[data-c='+k+']').value);
+    if(P){const c=calcP(o,v),vv=vasRow(o);va+=vv;mi+=c.min;tr.querySelector('[data-va]').textContent=vv?f1(vv):'';tr.querySelector('[data-mi]').textContent=c.min?f1(c.min,1):'';const z=ZONE.find(x=>x[0]===o.zona);tr.querySelector('[data-c=zona]').style.borderLeft='6px solid '+(z?z[2]:'transparent');}
+    else{const c=calcG(o);mi+=c.min;tr.querySelector('[data-mi]').textContent=c.min?f1(c.min,1):'';}});
+   d.querySelector('[data-st]').textContent=(P?f1(va)+' vasche · '+f1(va*v)+' m · ':'')+durH(mi);});
+  const t=totali({vasca:v,parti:leggi()});q('[data-tot]').textContent='Totale '+(t.vas?f1(t.vas)+' vasche ('+f1(t.met)+' m) · ':'')+(t.ser?t.ser+' serie'+(t.vol?' · '+f1(t.vol)+' kg':'')+' · ':'')+durH(t.min);
+  const tot=t.met||1;let l=0,h='';for(const z of ZONE){const v2=t.zz[z[0]]||0;if(!v2)continue;const w=v2/tot*100;h+='<div style="left:'+l+'%;width:'+w+'%;background:'+z[2]+'" title="'+z[1]+'">'+z[0]+' '+f1(v2/v)+' v.</div>';l+=w;}
+  q('[data-graf]').innerHTML=t.met?'<div class="paNota" style="margin-top:6px">Piscina: vasche per zona</div><div class="paTl">'+h+'</div>':'';}
+ box.oninput=box.onchange=calc;box.addEventListener('click',()=>setTimeout(calc,0));q('[data-k=vasca]').onchange=calc;calc();
+ q('[data-ap]').onchange=e=>{if(e.target.value){parte({t:e.target.value,righe:[]});e.target.value='';calc();}};
+ q('[data-no]').onclick=chiudi;
+ const dati=()=>({titolo:q('[data-k=titolo]').value.trim()||'Seduta',obiettivo:q('[data-k=obiettivo]').value.trim(),vasca:num(q('[data-k=vasca]').value)||25,parti:leggi()});
+ const salvaS=async()=>{const d=dati();s.id=s.id||nid('pal');await salva(s.id,'pal',d.titolo,d);return Object.assign({id:s.id},d);};
+ if(q('[data-del]'))q('[data-del]').onclick=async()=>{if(!confirm('Eliminare questa seduta?'))return;await togli(s.id);chiudi();render();};
+ if(q('[data-dup]'))q('[data-dup]').onclick=()=>{const d=dati();d.titolo+=' (copia)';chiudi();edLav(d);};
+ q('[data-ok]').onclick=async()=>{try{await salvaS();avviso('Seduta salvata');chiudi();render();}catch(e){alert('Non salvata, riprova');}};
+ q('[data-pdf]').onclick=()=>pdfLav(dati());
+ q('[data-cal]').onclick=async()=>{const data=q('[data-cd]').value,turno=q('[data-ct]').value;if(!data){alert('Scegli la data');return;}
+  try{const d=await salvaS();await inCalendario(d,data,turno);avviso('Seduta messa nel calendario del '+dIt(data));chiudi();render();}catch(e){alert('Non inserita, riprova');}};}
+async function inCalendario(d,data,turno,titolo){const v=d.vasca||25,t=totali(d),righe=[];let pis=false;
+ for(const p of parti(d)){const X=PN(p.t)[1].toUpperCase();
+  for(const r of p.righe||[]){if(p.t==='pis'){pis=true;const c=calcP(r,v),vv=num(r.vasche)||0,rr=(num(r.rip)||1)*(num(r.serie)||1),z=ZONE.find(x=>x[0]===r.zona);
+    righe.push({des:[X,r.des||(PTIPI.find(x=>x[0]===r.tipo)||[0,''])[1],(num(r.serie)>1?r.serie+' serie × ':'')+(r.rip||1)+' × '+f1(vv)+(vv===1?' vasca':' vasche'),r.tempo?'tempo '+r.tempo:'',r.part?'partenza ogni '+r.part:'',z?z[0]:'',r.note].filter(Boolean).join(' · '),vasche:vv?String(vv):'',rip:vv?String(rr):'',mv:vv&&c.min?String(Math.round(c.min/(vv*rr)*100)/100):'',rec:'',min:String(Math.round(c.min*10)/10)});}
+   else{const c=calcG(r);righe.push({des:[X,r.es,r.tut?'esecuzione '+r.tut:'',r.rir,r.note].filter(Boolean).join(' · '),vasche:'',rip:'',mv:'',rec:'',s:r.serie,rp:r.rip,car:r.carico,rs:r.rec?String(Math.round(num(r.rec)/60*100)/100):'',min:String(Math.round(c.min*10)/10)});}}}
+ const j={data,turno,ora:'',testo:true,cat:'fisica',lav:pis?'piscina':'esercizi',righe,obiettivo:[d.obiettivo,t.vas?f1(t.vas)+' vasche':''].filter(Boolean).join(' · '),pa:{seduta:d.id||null},pos:99};
+ await salva(nid('cal'),'cal',titolo||d.titolo,j);}
+function scalaVasche(d,target){d=copia(d);const P=parti(d).find(p=>p.t==='pis');if(!P)return d;
+ const fisse=P.righe.filter(r=>r.tipo==='rec'||r.zona==='A1'),var_=P.righe.filter(r=>!(r.tipo==='rec'||r.zona==='A1'));
+ const vf=fisse.reduce((a,r)=>a+vasRow(r),0),vv=var_.reduce((a,r)=>a+vasRow(r),0);if(!vv)return d;const f=Math.max(0.2,(target-vf)/vv);
+ for(const r of var_){const rip=num(r.rip)||1;r.rip=String(Math.max(1,Math.round(rip*f)));}
+ // aggiusta l'ultima riga di recupero per arrivare il più vicino possibile al numero di vasche
+ const diff=target-parti(d).find(p=>p.t==='pis').righe.reduce((a,r)=>a+vasRow(r),0),u=[...fisse].reverse()[0];if(u&&diff){const nv=(num(u.vasche)||0)+diff/((num(u.rip)||1)*(num(u.serie)||1));if(nv>=1)u.vasche=String(Math.round(nv));}
+ return d;}
+function progressione(S){const sp=S.filter(s=>parti(s).some(p=>p.t==='pis'));
+ const {m,chiudi}=modale('<h2>Progressione delle vasche</h2><p class="paNota">Prende una seduta e la ripete nei giorni scelti aumentando le vasche della piscina dalla prima all\'ultima seduta (es. da 50 a 80). Restano uguali riscaldamento in acqua e defaticamento (righe di tipo riscaldamento o zona A1): crescono le ripetizioni delle altre righe (cambi di ritmo, apnee, stile libero…).</p>'+
+  '<div class="paFl"><div class="s6"><label>Seduta di partenza</label><select data-s>'+(sp.length?sp.map(s=>'<option value="'+s.id+'">'+esc(s.titolo||s.title)+' ('+f1(totali(s).vas)+' vasche)</option>').join(''):'<option value="m0">Modello: '+esc(MOD_LAV[0].titolo)+'</option>')+'</select></div>'+
+  '<div class="s2"><label>Dal</label><input type="date" data-d></div><div class="s2"><label>Numero di sedute</label><input data-n inputmode="numeric" value="10"></div><div class="s2"><label>Turno</label><select data-t><option value="mattina">Mattina</option><option value="pomeriggio">Pomeriggio</option></select></div>'+
+  '<div class="s2"><label>Vasche prima seduta</label><input data-a inputmode="numeric" value="50"></div><div class="s2"><label>Vasche ultima seduta</label><input data-b inputmode="numeric" value="80"></div><div class="s2"><label>Andamento</label><select data-c><option value="lin">Costante</option><option value="ond">A onde (ogni 3ª seduta un po\' più leggera)</option></select></div>'+
+  '<div class="s6"><label>Giorni della settimana</label><div class="paChk">'+['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((g,i)=>'<label><input type="checkbox" value="'+((i+1)%7)+'"'+([1,2,3,4,5].includes(i+1)?' checked':'')+'>'+g+'</label>').join('')+'</div></div></div>'+
+  '<div class="paW" data-pv style="margin-top:8px"></div><div class="dlgb"><button data-no>Annulla</button><button class="pri" data-ok>Metti nel calendario</button></div>');
+ const q=x=>m.querySelector(x);q('[data-d]').value=giorno;
+ const base=()=>{const v=q('[data-s]').value;return v==='m0'?copia(MOD_LAV[0]):S.find(s=>s.id===v);};
+ function piano(){const n=Math.max(1,Math.min(60,num(q('[data-n]').value)||1)),a=num(q('[data-a]').value)||50,b=num(q('[data-b]').value)||a,gg=[...m.querySelectorAll('.paChk input:checked')].map(i=>+i.value),ond=q('[data-c]').value==='ond';
+  if(!gg.length)return [];const out=[];let d=q('[data-d]').value||giorno,k=0,guard=0;while(out.length<n&&guard++<400){if(gg.includes(daIso(d).getDay())){let t=n===1?a:a+(b-a)*k/(n-1);if(ond&&k%3===2&&k<n-1)t=t-(b-a)/(n-1)*1.5;out.push({data:d,vas:Math.round(t)});k++;}d=add(d,1);}return out;}
+ function anteprima(){const p=piano();q('[data-pv]').innerHTML=p.length?'<table class="paT"><thead><tr><th>#</th><th>Data</th><th class="n">Vasche previste</th></tr></thead><tbody>'+p.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+daIso(x.data).toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit'})+'</td><td class="n"><b>'+x.vas+'</b></td></tr>').join('')+'</tbody></table>':'<p class="paNota">Scegli almeno un giorno.</p>';}
+ m.oninput=m.onchange=anteprima;anteprima();q('[data-no]').onclick=chiudi;
+ q('[data-ok]').onclick=async()=>{const bs=base(),p=piano();if(!bs||!p.length)return;q('[data-ok]').disabled=true;
+  try{for(let i=0;i<p.length;i++){const d=scalaVasche(bs,p[i].vas);d.id=bs.id||null;await inCalendario(d,p[i].data,q('[data-t]').value,(bs.titolo||bs.title||'Seduta').replace(/\s*\d+ vasche/,'')+' · '+f1(totali(d).vas)+' vasche ('+(i+1)+'/'+p.length+')');}
+   avviso(p.length+' sedute messe nel calendario');chiudi();render();}catch(e){alert('Non inserite tutte, controlla il calendario');q('[data-ok]').disabled=false;}};}
+function pdfLav(s){const P=nuovoPdf('landscape');if(!P)return;const t=totali(s);let y=testa(P,s.titolo||'Seduta',(t.vas?f1(t.vas)+' vasche da '+(s.vasca||25)+' m · ':'')+durH(t.min));
+ P.setFontSize(10);if(s.obiettivo){P.splitTextToSize('Obiettivo: '+s.obiettivo,270).forEach(l=>{P.text(l,12,y);y+=5;});y+=3;}
+ for(const p of parti(s)){if(y>175){P.addPage();y=18;}P.setFont('helvetica','bold');P.setFontSize(12);P.text(PN(p.t)[1],12,y);y+=6;P.setFont('helvetica','normal');
+  if(p.t==='pis')y=tabella(P,y,['Tipo','Esercizio / andatura','Vasche','Rip.','Serie','Tempo','Partenza','Rec.','Rec. serie','Zona','Tot. vasche','Note'],p.righe.map(r=>[(PTIPI.find(x=>x[0]===r.tipo)||['',''])[1],r.des,r.vasche,r.rip,r.serie,r.tempo,r.part,r.rec?r.rec+'"':'',r.recS?r.recS+'"':'',r.zona,f1(vasRow(r)),r.note]),[26,56,13,11,11,15,16,12,15,11,16,40]);
+  else y=tabella(P,y,['Gruppo','Esercizio','Serie','Rip./tempo','Carico','Rec.','Esecuzione','Intensità','Note'],p.righe.map(r=>[(GRUPPI.find(x=>x[0]===r.gruppo)||['',''])[1],r.es,r.serie,r.rip,r.carico,r.rec?r.rec+'"':'',r.tut,r.rir,r.note]),[24,62,12,24,26,12,22,22,56]);}
+ P.setFontSize(8);P.setTextColor(110);if(y>195){P.addPage();y=18;}P.text('Zone: '+ZONE.map(z=>z[1]).join(' · ')+'. Apnee sempre con sorveglianza a bordo vasca.',12,y);P.setTextColor(0);
+ piede(P);P.save((s.titolo||'Seduta').replace(/[^A-Za-z0-9]+/g,'_')+'.pdf');}
+
+// rilevazione di tempi, distanze e carichi per giocatore
+const MISURE=[['tempo','Tempo (min:sec)','b'],['metri','Distanza (m)','a'],['sec','Durata (s)','a'],['kg','Carico (kg)','a'],['rip','Ripetizioni','a']];
+const fMis=(v,mis)=>v==null?'–':mis==='tempo'?tFmt(v):f1(v,mis==='kg'?1:0)+(mis==='metri'?' m':mis==='sec'?' s':mis==='kg'?' kg':'');
+const pMis=(v,mis)=>mis==='tempo'?tSec(v):num(v);
+let provaSel='';
+function rTempi(b,G){const T=recs('tempi').sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+ const c=el('<div class="paC"><h3>Rilevazioni <small>tempi in vasca, apnee, carichi in palestra</small></h3><div class="paBar"><button class="pri" data-n>+ Nuova rilevazione</button><span class="paNota">Per ogni giocatore scrivi il risultato di ogni ripetizione: il programma calcola migliore, media e calo nelle ripetute, e tiene lo storico per prova.</span></div><div class="paW"><table class="paT"><thead><tr><th>Data</th><th>Prova</th><th>Misura</th><th class="n">Giocatori</th><th class="n">Migliore</th><th class="n">Media squadra</th></tr></thead><tbody></tbody></table></div></div>');
+ const tb=c.querySelector('tbody');if(!T.length)tb.innerHTML='<tr><td colspan="6" class="paVuoto">Nessuna rilevazione. Esempi: «4 × 100 m stile libero», «Apnea dinamica», «Back squat 5 RM».</td></tr>';
+ for(const r of T){const st=statRil(r);const tr=el('<table><tr class="paCl"><td>'+dIt(r.data)+'</td><td><b>'+esc(r.prova)+'</b></td><td>'+esc((MISURE.find(x=>x[0]===r.mis)||['',''])[1])+'</td><td class="n">'+Object.keys(st).length+'</td><td class="n">'+fMis(best(Object.values(st).map(x=>x.best),r.mis),r.mis)+'</td><td class="n">'+fMis(media(Object.values(st).map(x=>x.me)),r.mis)+'</td></tr></table>').querySelector('tr');tr.onclick=()=>edRil(r,G);tb.appendChild(tr);}
+ c.querySelector('[data-n]').onclick=()=>edRil({data:giorno,prova:'',mis:'tempo',np:4,righe:{}},G);b.appendChild(c);
+ // storico per prova
+ const prove=[...new Set(T.map(r=>r.prova))];if(!prove.length)return;if(!prove.includes(provaSel))provaSel=prove[0];
+ const R=T.filter(r=>r.prova===provaSel).sort((a,b)=>(a.data||'').localeCompare(b.data||'')),mis=(R[R.length-1]||{}).mis,dir=(MISURE.find(x=>x[0]===mis)||['','','a'])[2];
+ const nomi=[...new Set(R.flatMap(r=>Object.keys(r.righe||{})))].sort();
+ const h=el('<div class="paC" style="margin-top:12px"><h3>Storico della prova</h3><div class="paBar"><select data-p>'+prove.map(p=>'<option'+(p===provaSel?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select><span class="paNota">Migliore ripetizione di ogni giocatore per data. Verde = migliorato rispetto alla volta prima.</span></div><div class="paW"><table class="paT"><thead><tr><th>Giocatore</th>'+R.map(r=>'<th class="n">'+dBr(r.data)+'</th>').join('')+'</tr></thead><tbody>'+nomi.map(n=>{let prev=null;return '<tr><td><b>'+esc(n)+'</b></td>'+R.map(r=>{const s=statRil(r)[n];if(!s)return '<td></td>';const v=s.best;let col='';if(prev!=null)col=(dir==='b'?v<prev:v>prev)?'#2f9e4433':(v===prev?'':'#e0313122');prev=v;return '<td class="n" style="background:'+col+'">'+fMis(v,mis)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><div data-g></div></div>');
+ h.querySelector('[data-p]').onchange=e=>{provaSel=e.target.value;render();};
+ h.querySelector('[data-g]').innerHTML=R.length>1?'<div class="paNota" style="margin-top:8px">Media della squadra</div>'+svgLinea(R.map(r=>({l:dBr(r.data),v:media(Object.values(statRil(r)).map(x=>x.me))})).filter(p=>p.v!=null),{w:1200,h:240,d:mis==='tempo'?1:0,fmt:mis==='tempo'?tFmt:null,c:dir==='b'?'#e8590c':'#2a6f97'}):'';
+ b.appendChild(h);}
+const media=a=>{const v=a.filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;};
+const best=(a,mis)=>{const v=a.filter(x=>x!=null);if(!v.length)return null;return (MISURE.find(x=>x[0]===mis)||['','','a'])[2]==='b'?Math.min(...v):Math.max(...v);};
+function statRil(r){const o={};for(const n in (r.righe||{})){const v=(r.righe[n]||[]).map(x=>pMis(x,r.mis)).filter(x=>x!=null);if(!v.length)continue;const b=best(v,r.mis),me=media(v);
+ const dec=v.length>1&&b?((MISURE.find(x=>x[0]===r.mis)||['','','a'])[2]==='b'?(me/b-1)*100:(1-me/b)*100):null;o[n]={best:b,me,dec,n:v.length,ult:v[v.length-1]};}return o;}
+function edRil(r,G){r=copia(r);const {m,chiudi}=modale('<h2>Rilevazione</h2><div class="paFl"><div class="s2"><label>Data</label><input type="date" data-k="data"></div><div class="s2"><label>Prova</label><input data-k="prova" list="paProve" placeholder="es. 4 × 100 m stile libero"></div><div class="s1" style="grid-column:span 1"><label>Misura</label><select data-k="mis">'+MISURE.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select></div><div class="s1" style="grid-column:span 1"><label>Ripetizioni</label><input data-k="np" inputmode="numeric"></div></div>'+
+  '<datalist id="paProve">'+[...new Set(recs('tempi').map(x=>x.prova).concat(['100 m stile libero','4 × 100 m stile libero','8 × 50 m stile libero','400 m stile libero','Apnea dinamica','Apnea statica','12,5 m scatto','Back squat 5 RM','Hip thrust 5 RM']))].map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist>'+
+  '<div class="paW" style="margin-top:8px" data-t></div><p class="paNota">Tempi come 1:12.5 oppure 72,5 (secondi). Calo nelle ripetute = quanto la media è peggiore della ripetizione migliore.</p>'+
+  '<div class="dlgb">'+(r.id?'<button data-del style="margin-right:auto;color:#c0262d">Elimina</button>':'')+'<button data-no>Annulla</button><button class="pri" data-ok>Salva</button></div>');
+ const q=x=>m.querySelector(x);m.querySelectorAll('[data-k]').forEach(i=>i.value=r[i.dataset.k]!=null?r[i.dataset.k]:'');
+ const leggi=()=>{const o={};q('[data-t]').querySelectorAll('tr[data-n]').forEach(tr=>{const v=[...tr.querySelectorAll('input')].map(i=>i.value.trim());if(v.some(Boolean))o[tr.dataset.n]=v;});return o;};
+ function tab(){r.righe=Object.assign({},r.righe,leggi());const np=Math.max(1,Math.min(20,num(q('[data-k=np]').value)||1)),mis=q('[data-k=mis]').value;
+  const nomi=[...new Set(G.filter(x=>x.stato!=='nd').map(x=>x.nome).concat(Object.keys(r.righe)))];
+  q('[data-t]').innerHTML='<table class="paT"><thead><tr><th>Giocatore</th>'+Array.from({length:np},(_,i)=>'<th>Rip. '+(i+1)+'</th>').join('')+'<th class="n">Migliore</th><th class="n">Media</th><th class="n">Calo %</th></tr></thead><tbody>'+nomi.map(n=>'<tr data-n="'+esc(n)+'"><td><b>'+esc(n)+'</b></td>'+Array.from({length:np},(_,i)=>'<td><input inputmode="decimal" value="'+esc(((r.righe[n]||[])[i])||'')+'" style="min-width:64px"></td>').join('')+'<td class="n" data-b></td><td class="n" data-m></td><td class="n" data-d></td></tr>').join('')+'</tbody></table>';
+  const up=()=>{const st=statRil({mis,righe:leggi()});q('[data-t]').querySelectorAll('tr[data-n]').forEach(tr=>{const s=st[tr.dataset.n];tr.querySelector('[data-b]').textContent=s?fMis(s.best,mis):'';tr.querySelector('[data-m]').textContent=s?fMis(s.me,mis):'';tr.querySelector('[data-d]').textContent=s&&s.dec!=null?f1(s.dec,1)+'%':'';});};
+  q('[data-t]').oninput=up;up();}
+ q('[data-k=np]').onchange=tab;q('[data-k=mis]').onchange=tab;tab();
+ q('[data-no]').onclick=chiudi;
+ if(q('[data-del]'))q('[data-del]').onclick=async()=>{if(!confirm('Eliminare questa rilevazione?'))return;await togli(r.id);chiudi();render();};
+ q('[data-ok]').onclick=async()=>{const d={data:q('[data-k=data]').value||giorno,prova:q('[data-k=prova]').value.trim(),mis:q('[data-k=mis]').value,np:num(q('[data-k=np]').value)||1,righe:leggi()};
+  if(!d.prova){alert('Scrivi il nome della prova');return;}try{await salva(r.id||nid('tempi'),'tempi',d.prova+' '+dIt(d.data),d);provaSel=d.prova;avviso('Rilevazione salvata');chiudi();render();}catch(e){alert('Non salvata, riprova');}};}
+
 }
 </script>
 
