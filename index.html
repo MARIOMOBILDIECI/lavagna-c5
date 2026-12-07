@@ -133,7 +133,7 @@ header .sp{flex:1}
 #vidW{position:fixed;inset:0;z-index:40;background:#0f141b;color:#e9eef4;display:flex;flex-direction:column;font-family:Barlow,sans-serif}#vidW[hidden]{display:none}
 #vidW .vH{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid #263140}#vidW h2{margin:0;font:700 24px 'Barlow Condensed',sans-serif}
 #vidW .vTab{display:flex;gap:6px}#vidW .vTab button,#vidW .vCtrl button,#vidW .vDraw button,#vidW .vBtn{background:#1f2834;color:#e9eef4;border:1px solid #34404f;border-radius:9px;padding:8px 13px;font:600 15px Barlow,sans-serif;cursor:pointer;min-height:40px}
-#vidW .vTab button.on,#vidW .vDraw button.on,#vidW .pri{background:#38d9f5;color:#0b2a33;border-color:#38d9f5}#vidW .vNome{flex:1;color:#9fb0c2;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vidW .vX{background:none;border:0;color:#fff;font-size:24px;cursor:pointer;width:44px;height:44px}
+#vidW .vTab button.on,#vidW .vDraw button.on,#vidW .pri{background:#38d9f5;color:#0b2a33;border-color:#38d9f5}#vidW .vNome{flex:1;color:#9fb0c2;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vidW .vX{margin-left:auto;background:#c0262d;border:0;border-radius:10px;color:#fff;font:700 16px Barlow,sans-serif;cursor:pointer;min-height:44px;padding:6px 16px;white-space:nowrap}
 #vidW .vB{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px;min-height:0}#vidW .vSx{min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
 #vidW .vVuoto{margin:auto;text-align:center;max-width:440px}#vidW .vVuoto label{display:inline-block}#vidW .vPic{color:#9fb0c2;font-size:14px;line-height:1.4;margin:6px 0}
 #vidW .vStage{position:relative;width:100%;max-height:68vh;margin:0 auto;background:#000;aspect-ratio:16/9;max-width:calc(68vh * 16 / 9)}#vidW video{width:100%;height:100%;display:block}#vidW .vCv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
@@ -1394,7 +1394,7 @@ const VID={st:null,file:null,url:null,assetId:null,nome:'',momenti:[],dis:[],too
 function apriVideo(){if(!VID.el)costruisciVideo();VID.el.hidden=false;document.body.style.overflow='hidden';ridisVid();}
 function chiudiVideo(){VID.el.hidden=true;document.body.style.overflow='';try{VID.v.pause();}catch(e){}}
 function costruisciVideo(){const el=document.createElement('div');el.id='vidW';el.hidden=true;
- el.innerHTML=`<div class="vH"><h2>Video</h2><div class="vTab"><button data-tab="an" class="on">Analisi video</button><button data-tab="sc">Da video a schema</button></div><span class="vNome"></span><button class="vX" title="Chiudi">✕</button></div>
+ el.innerHTML=`<div class="vH"><h2>Video</h2><div class="vTab"><button data-tab="an" class="on">Analisi video</button><button data-tab="sc">Da video a schema</button></div><span class="vNome"></span><button class="vX" title="Torna alla pagina iniziale">⌂ Pagina iniziale</button></div>
  <div class="vB"><div class="vSx">
   <div class="vVuoto"><p>Carica un video della partita o di un'azione.</p><label class="vBtn pri">Scegli video…<input type="file" accept="video/*" hidden></label><p class="vPic">Il video resta sul tuo dispositivo. Se pesa meno di 20 MB puoi anche salvarlo online, così lo ritrovi sull'altro PC e sul tablet.</p></div>
   <div class="vBox" hidden><div class="vStage"><video playsinline preload="auto"></video><canvas class="vCv"></canvas></div>
@@ -2388,6 +2388,8 @@ body.tel #tpAiuto{right:70px;bottom:calc(var(--barH) + 22px)}
 #bEsci,#undoFlot{display:none!important}
 /* (03/12/2026) negli Allenamenti non servono i tasti Menu, Strumenti e Camera */
 body:has(#allen.on) .tpBtn,body:has(#allen.on) .tpSq,body:has(#allen.on) #tut3d{display:none!important}
+/* (07/12/2026) nel Video non servono Menu, Squadra A/B e Strumenti: resta solo il tasto per tornare alla pagina iniziale */
+body:has(#vidW:not([hidden])) .tpBtn,body:has(#vidW:not([hidden])) .tpSq,body:has(#vidW:not([hidden])) #tut3d{display:none!important}
 /* con Campo grande la barra del Menu sta su una riga sola, così il campo è più grande */
 body.auto header h1,body.auto #bUndo,body.auto #bRedo{display:none!important}
 body.auto header{flex-wrap:nowrap}
