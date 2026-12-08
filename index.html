@@ -199,10 +199,12 @@ body.auto .lingua{display:block}.lingua.su{top:0;border-radius:0 0 12px 12px}.li
   <i class="sep"></i>
   <button data-m="mEff" hidden style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L15 9"/><path d="M15 3v3M15 12v3M9 6h3M18 6h3M11 3l1.5 1.5M19 3l-1.5 1.5"/></svg><span>Effetti</span></button>
   <button id="mAllen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/></svg><span>Allenamenti</span></button>
+  <button id="mRosa" title="Rosa: giocatori, numeri, ruoli, certificati medici e presenze"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.7-3.6 3.2-5.5 6-5.5s5.3 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9"/></svg><span>Rosa</span></button>
   <button id="mPrep" title="Preparazione atletica: carichi, benessere, test, periodizzazione, infortuni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-9 2 2h3"/></svg><span>Preparazione</span></button>
   <button id="mGara" title="Partita: convocati, quintetto, minuti giocati, cambi e statistiche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><span>Partita</span></button>
   <button id="mVideo" title="Analisi video e schemi dai video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg><span>Video</span></button>
   <button id="mImp" title="Nome e colori della squadra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Impostazioni</span></button>
+  <button id="mCloud" title="Accedi con Google: stessi dati su PC, tablet e telefono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><span>Account</span></button>
  </nav>
  <span class="titHead" id="titHead"></span>
  <div class="seg" id="vista"><button data-v="full" class="on">Campo intero</button><button data-v="half">Metà campo</button></div>
@@ -1690,15 +1692,69 @@ $('fRic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 // ---------- avvio ----------
 if(d3&&initTre())preset('porta');archivio=locale();lista();pronti();$('dove').textContent='Archivio salvato solo in questo browser.';tutto();
 (async()=>{
- if(!window.claude||!claude.use)return;
+ if(!window.claude||!claude.use){cloudAvvio();return;}
  try{downloads=await claude.use('downloads');}catch(e){}
  try{const db=await claude.use('db'),u=await claude.use('user'),id=u&&await u.id();
   if(db&&id){DB=db;UID=id;$('dove').textContent='Caricamento archivio…';
    const timer=setTimeout(()=>{$('dove').textContent='Archivio non raggiungibile per ora: riprova più tardi.';},10000);
    db.collection('data/users/'+id).onSnapshot(s=>{clearTimeout(timer);archivio=s.docs.map(d=>({id:d.id,...d.data()}));$('dove').textContent='Archivio personale: lo ritrovi uguale su PC e tablet.';lista();},
     er=>{clearTimeout(timer);DB=null;archivio=locale();lista();$('dove').textContent='Archivio online non disponibile: salvo solo in questo browser.';});}
- }catch(e){}
+  else cloudAvvio();
+ }catch(e){cloudAvvio();}
 })();
+// ---------- (07/12/2026) archivio online con account Google (Firebase): stessi dati su PC, tablet e telefono; senza rete si lavora lo stesso ----------
+const FBCFG={apiKey:"AIzaSyAaHuXBpTN3abSP5MtmF-nuzLuFTuWQefc",authDomain:"lavagna-c5.firebaseapp.com",projectId:"lavagna-c5",storageBucket:"lavagna-c5.firebasestorage.app",messagingSenderId:"724197091329",appId:"1:724197091329:web:f5a70638db4e93b4dfb800"};
+const FBV='10.14.1';let FB=null,fbUser=null,fbStop=null,fbProm=null;
+function fbScript(n){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+n+'-compat.js';s.onload=ok;s.onerror=()=>{s.remove();ko(new Error('rete'));};document.head.appendChild(s);});}
+function fbCarica(){if(!fbProm){fbProm=(async()=>{
+  if(!window.firebase||!firebase.firestore){await fbScript('app');await fbScript('auth');await fbScript('firestore');}
+  if(!firebase.apps.length)firebase.initializeApp(FBCFG);const fs=firebase.firestore();
+  try{fs.settings({ignoreUndefinedProperties:true});}catch(e){}
+  try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}
+  FB={auth:firebase.auth(),fs};FB.auth.onAuthStateChanged(fbStato);
+  try{await FB.auth.getRedirectResult();}catch(e){}
+  return FB;})();fbProm.catch(()=>{fbProm=null;});}
+ return fbProm;}
+// stessa forma dell'archivio di claude.ai; le scritture vanno subito nella copia locale e online appena c'è rete
+function fbDB(fs){const bg=p=>{p.catch(e=>{console.warn('sync',e);$('dove').textContent='Una voce non è stata salvata online ('+((e&&e.code)||'errore')+').';});return Promise.resolve();};
+ return {collection:p=>{const c=fs.collection(p);return {doc:id=>{const d=c.doc(id);return {set:x=>bg(d.set(x)),delete:()=>bg(d.delete())};},onSnapshot:(a,b)=>c.onSnapshot(a,b)};}};}
+function fbStato(u){if(fbStop){fbStop();fbStop=null;}fbUser=u||null;cloudBtn();
+ if(!u){DB=null;UID=null;archivio=locale();lista();$('dove').textContent='Archivio salvato solo su questo dispositivo. Menu → Account per averlo uguale su PC e tablet.';return;}
+ try{localStorage.setItem('lav_cloud',u.uid);}catch(e){}
+ DB=fbDB(FB.fs);UID=u.uid;$('dove').textContent='Caricamento archivio…';
+ fbStop=FB.fs.collection('data/users/'+u.uid).onSnapshot(s=>{
+   archivio=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+   const off=s.metadata&&s.metadata.fromCache;if(!off)fbMigra(u.uid);
+   $('dove').textContent='Archivio online di '+(u.email||'')+': uguale su PC, tablet e telefono'+(off?' (ora senza rete: si aggiorna appena torna)':'')+'.';lista();},
+  e=>{$('dove').textContent='Archivio online non raggiungibile ('+((e&&e.code)||'errore')+').';});}
+// la prima volta (e dopo un avvio senza rete) copia online le voci di questo dispositivo che online mancano o sono più vecchie
+function fbMigra(uid){const k='lav_mig_'+uid;try{if(localStorage.getItem(k))return;}catch(e){return;}
+ const m=new Map(archivio.map(x=>[x.id,x]));let n=0;
+ for(const x of locale()){if(!x||!x.id)continue;const {id,...c}=x,y=m.get(id);if(!y||(y.updated||0)<(c.updated||0)){DB.collection('data/users/'+uid).doc(id).set(c);n++;}}
+ try{localStorage.setItem(k,'1');}catch(e){}
+ if(n)statoTxt(n+' voci di questo dispositivo copiate nel tuo archivio online');}
+function cloudBtn(){const s=document.querySelector('#mCloud span');if(s)s.textContent=fbUser?'Account ✓':'Account';}
+function cloudDialog(){const v=document.createElement('div');v.className='velo';const m=document.createElement('div');m.className='dlgS';
+ const p=document.createElement('p'),b=document.createElement('div');b.className='dlgb';m.append(p,b);v.appendChild(m);document.body.appendChild(v);
+ const chiudi=()=>v.remove();v.addEventListener('click',e=>{if(e.target===v)chiudi();});
+ const bt=(t,f,pri)=>{const x=document.createElement('button');x.textContent=t;if(pri)x.className='pri';x.onclick=f;b.appendChild(x);return x;};
+ if(fbUser){p.textContent='Sei collegato come '+(fbUser.email||fbUser.displayName||'')+'. Rosa, esercizi, sedute e partite sono uguali su tutti i dispositivi dove entri con questo account. Senza rete lavori lo stesso: si aggiorna da solo quando torna.';
+  bt('Esci dall\'account',async()=>{try{localStorage.removeItem('lav_cloud');await FB.auth.signOut();}catch(e){}chiudi();});bt('Chiudi',chiudi,true);return;}
+ p.textContent='Accedi con il tuo account Google per avere gli stessi dati (rosa, esercizi, sedute, partite) su PC, tablet e telefono. Quello che hai già su questo dispositivo viene copiato nel tuo archivio online. Senza accesso i dati restano solo qui.';
+ // pulsante ufficiale "Accedi con Google" (Google Identity Services): funziona anche nell'app installata su tablet e telefono
+ const box=document.createElement('div');box.style.cssText='display:flex;justify-content:center;min-height:44px;margin:6px 0 12px';box.textContent='Attendi…';m.insertBefore(box,b);bt('Chiudi',chiudi);
+ const errore=e=>{const c=(e&&e.code)||(e&&e.message)||'';p.textContent=!navigator.onLine?'Per accedere serve internet: riprova quando c\'è rete.':'Accesso non riuscito ('+c+'): riprova.';};
+ Promise.all([fbCarica(),gisCarica()]).then(()=>{box.textContent='';
+   google.accounts.id.initialize({client_id:GCID,auto_select:false,cancel_on_tap_outside:true,callback:async r=>{
+     box.textContent='Accesso in corso…';
+     try{await FB.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential));chiudi();}catch(e){box.textContent='';errore(e);gisBottone(box);}}});
+   gisBottone(box);})
+  .catch(e=>{box.textContent='';errore(e);});}
+const GCID='724197091329-h2cgupcvsgtn44tb5u6q1tpns1ab3qfb.apps.googleusercontent.com';let gisProm=null;
+function gisCarica(){if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();if(!gisProm){gisProm=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{s.remove();gisProm=null;ko(new Error('rete'));};document.head.appendChild(s);});}return gisProm;}
+function gisBottone(el){google.accounts.id.renderButton(el,{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'it',width:260});}
+function cloudAvvio(){const b=$('mCloud');if(b)b.onclick=cloudDialog;cloudBtn();let u='';try{u=localStorage.getItem('lav_cloud')||'';}catch(e){}
+ if(u)fbCarica().catch(()=>{$('dove').textContent='Archivio online non raggiungibile ora: lavori su questo dispositivo.';if(u.length>1)try{localStorage.removeItem('lav_mig_'+u);}catch(e){}});}
 // scelta del tipo di passaggio (come Futsal Tactics)
 function chiediMov(o,e){let m=document.getElementById('menuPalla');if(m)m.remove();m=document.createElement('div');m.id='menuPalla';m.className='menuPalla';
  const fr=$('fig').getBoundingClientRect();m.style.left=Math.min(fr.width-440,Math.max(4,e.clientX-fr.left+12))+'px';m.style.top=Math.min(fr.height-110,Math.max(4,e.clientY-fr.top-20))+'px';
@@ -1879,6 +1935,7 @@ $('alTab').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render();}};
 function chiudiAl(){aperta=false;al.classList.remove('on');}
 $('alX').onclick=chiudiAl;
 $('mAllen').onclick=()=>{aperta=true;al.classList.add('on');render();};
+$('mRosa').onclick=()=>{tab='rosa';aperta=true;al.classList.add('on');render();};
 window.addEventListener('lav-arch',()=>{if(aperta&&!document.querySelector('.velo'))render();});
 function modale(html){const v=document.createElement('div');v.className='velo';const m=document.createElement('div');m.className='dlgS edS';m.innerHTML=html;v.appendChild(m);v.onclick=e=>{if(e.target===v)v.remove();};document.body.appendChild(v);return {m,chiudi:()=>v.remove()};}
 function render(){if(!aperta)return;const b=$('alB');b.innerHTML='';document.querySelectorAll('#alTab button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
@@ -2081,6 +2138,7 @@ function rRosa(b){
  const RN=k=>(RUOLI.find(r=>r[0]===k)||[k,'Senza ruolo','#8a939e']);
  const STATI=[['ok','Disponibile','#2f9e44'],['inf','Infortunato','#e03131'],['squ','Squalificato','#f08c00'],['nd','Non disponibile','#868e96']];
  const SN=k=>(STATI.find(s=>s[0]===k)||STATI[0]);
+ const certSt=s=>{if(!s.cert)return null;const g=Math.floor((new Date(s.cert+'T23:59:59')-new Date())/864e5),dt=s.cert.split('-').reverse().join('/');return g<0?{k:1,t:'⚠ certificato scaduto il '+dt}:g<=30?{k:1,t:'⚠ certificato scade il '+dt}:{k:0,t:'certificato fino al '+dt};};
  const rec=()=>{const r=tutti().find(x=>x.id==='rosa');return r?J(r):{};};
  const nomeV=s=>[s.cognome,s.nome].filter(Boolean).join(' ').trim();
  let SC=(()=>{const d=rec();if(Array.isArray(d.schede)&&d.schede.length)return copia(d.schede);return (d.giocatori||[]).map((n,i)=>({id:'g'+i+'-'+Date.now().toString(36),num:'',cognome:n,nome:'',ruolo:'',piede:'',anno:'',stato:'ok',note:''}));})();
@@ -2095,14 +2153,14 @@ function rRosa(b){
  const L=c1.querySelector('.rpL'),RI=c1.querySelector('.rpRiep');
  function disegna(){ordina();L.innerHTML='';
   const cnt={};SC.forEach(s=>{cnt[s.ruolo||'']=(cnt[s.ruolo||'']||0)+1;});const disp=SC.filter(s=>(s.stato||'ok')==='ok').length;
-  RI.innerHTML='<span class="rpTot">'+SC.length+' giocatori</span><span class="rpTot ok">'+disp+' disponibili</span>'+RUOLI.filter(r=>cnt[r[0]]).map(r=>'<span class="rpBad" style="background:'+r[2]+'">'+r[1]+' '+cnt[r[0]]+'</span>').join('');
+  RI.innerHTML='<span class="rpTot">'+SC.length+' giocatori</span><span class="rpTot ok">'+disp+' disponibili</span>'+(()=>{const n=SC.filter(s=>{const c=certSt(s);return c&&c.k;}).length;return n?'<span class="rpTot" style="color:#c0262d;border-color:#c0262d">'+n+' certificati da rinnovare</span>':'';})()+RUOLI.filter(r=>cnt[r[0]]).map(r=>'<span class="rpBad" style="background:'+r[2]+'">'+r[1]+' '+cnt[r[0]]+'</span>').join('');
   if(!SC.length){L.innerHTML='<p class="nota" style="padding:18px 4px">Nessun giocatore. Premi «+ Giocatore» oppure «Incolla elenco» per inserirli tutti insieme.</p>';return;}
   let ult=null;
   for(const s of SC){const R=RN(s.ruolo);if(R[0]!==ult){ult=R[0];const t=document.createElement('div');t.className='rpGr';t.style.borderColor=R[2];t.textContent=R[1];L.appendChild(t);}
    const S=SN(s.stato),r=document.createElement('div');r.className='rpR';r.title='Clic per modificare';
    r.innerHTML='<span class="rpN" style="background:'+R[2]+'">'+(s.num||'–')+'</span><span class="rpNm"></span><span class="rpI"></span><span class="rpS" style="color:'+S[2]+';border-color:'+S[2]+'">'+S[1]+'</span>';
    r.querySelector('.rpNm').textContent=nomeV(s)||'(senza nome)';
-   r.querySelector('.rpI').textContent=[s.piede?('piede '+s.piede):'',s.anno?String(s.anno):''].filter(Boolean).join(' · ');
+   const ce=certSt(s);r.querySelector('.rpI').textContent=[s.cap==='C'?'Capitano':s.cap==='VC'?'Vice capitano':'',s.ruolo2?('anche '+RN(s.ruolo2)[1]):'',s.piede?('piede '+s.piede):'',s.anno?String(s.anno):'',ce?ce.t:''].filter(Boolean).join(' · ');if(ce&&ce.k)r.querySelector('.rpI').style.color='#c0262d';
    r.onclick=()=>scheda(s);L.appendChild(r);}
  }
  function scheda(s){const nuovo=!s;const o=s?copia(s):{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),num:'',cognome:'',nome:'',ruolo:'',piede:'',anno:'',stato:'ok',note:''};
@@ -2115,6 +2173,14 @@ function rRosa(b){
    '<div class="s2"><label>Piede</label><select data-k="piede"><option value="">—</option><option>DX</option><option>SX</option><option>Ambidestro</option></select></div>'+
    '<div class="s2"><label>Anno di nascita</label><input data-k="anno" inputmode="numeric" maxlength="4"></div>'+
    '<div class="s2"><label>Stato</label><select data-k="stato">'+STATI.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select></div>'+
+   '<div class="s2"><label>Ruolo secondario</label><select data-k="ruolo2"><option value="">—</option>'+RUOLI.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('')+'</select></div>'+
+   '<div class="s2"><label>Fascia</label><select data-k="cap"><option value="">—</option><option value="C">Capitano</option><option value="VC">Vice capitano</option></select></div>'+
+   '<div class="s1"><label>Altezza cm</label><input data-k="alt" inputmode="numeric" maxlength="3"></div>'+
+   '<div class="s1"><label>Peso kg</label><input data-k="peso" inputmode="decimal" maxlength="5"></div>'+
+   '<div class="s2"><label>Taglia</label><select data-k="taglia"><option value="">—</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>'+
+   '<div class="s2"><label>Tessera / matricola</label><input data-k="tessera" maxlength="20"></div>'+
+   '<div class="s2"><label>Telefono</label><input data-k="tel" type="tel" maxlength="20"></div>'+
+   '<div class="s2"><label>Certificato medico: scadenza</label><input data-k="cert" type="date"></div>'+
    '<div class="s4"><label>Note</label><textarea data-k="note" maxlength="300" placeholder="es. rientro dall\'infortunio, caratteristiche…"></textarea></div></div>'+
    '<p class="msgC" style="color:#c0262d;min-height:18px;margin:8px 0 0"></p><div class="dlgb">'+(nuovo?'':'<button data-a="del" style="margin-right:auto">Elimina</button>')+'<button data-a="no">Annulla</button><button data-a="ok" class="pri">Salva</button></div>';
   m.querySelectorAll('[data-k]').forEach(i=>{i.value=o[i.dataset.k]||(i.dataset.k==='stato'?'ok':'');});
