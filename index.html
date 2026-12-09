@@ -3285,21 +3285,22 @@ function tick(){if(!G||!G.clock||!G.clock.run)return;const now=gt(),S=calcola(G,
  if(aperto&&vista==='live')aggiorna();}
 setInterval(tick,250);
 // impostazioni della panchina: soglie del semaforo e special teams (5vs4, 4vs5, palle inattive)
+// (09/12/2026) calci d'angolo e rimesse laterali li battono i giocatori già in campo: niente schemi «palla inattiva»
 const TIPST={pp:['⚡','5 contro 4'],box:['🛡','4 contro 5'],pi:['🎯','Palla inattiva'],al:['👥','Altro']};
-function garaSet(){const r=tutti().find(x=>x.id==='garaSet'),d=r?J(r):{};return {g:+d.g||150,r:+d.r||210,presets:Array.isArray(d.presets)&&d.presets.length?d.presets:[{id:'p1',nome:'Portiere di movimento',tipo:'pp',gioc:[]},{id:'p2',nome:'Difesa in inferiorità',tipo:'box',gioc:[]},{id:'p3',nome:'Calcio d\'angolo offensivo',tipo:'pi',gioc:[]},{id:'p4',nome:'Rimessa laterale offensiva',tipo:'pi',gioc:[]}]};}
+function garaSet(){const r=tutti().find(x=>x.id==='garaSet'),d=r?J(r):{};return {g:+d.g||150,r:+d.r||210,presets:(()=>{const a=Array.isArray(d.presets)?d.presets.filter(p=>p.tipo!=='pi'):[];return a.length?a:[{id:'p1',nome:'Portiere di movimento',tipo:'pp',gioc:[]},{id:'p2',nome:'Difesa in inferiorità',tipo:'box',gioc:[]}];})()};}
 const soglie=()=>{const s=garaSet();return {g:s.g,r:s.r};};
 const daMmss=v=>{const m=String(v||'').trim().match(/^(\d{1,2})(?:[:.,'](\d{1,2}))?$/);return m?(+m[1])*60+(+(m[2]||0)):null;};
 function edSet(apri){const s=copia(garaSet()),R=rosa();
  const {m,chiudi}=modale('<h2>Impostazioni della panchina</h2><div class="paFl"><div class="s3"><label>Semaforo giallo dopo (min:sec consecutivi in campo)</label><input data-g></div><div class="s3"><label>Semaforo rosso lampeggiante dopo</label><input data-r></div></div><p class="paNota">Il semaforo vale per i giocatori di movimento, non per i portieri. Il tempo riparte da 0:00 a ogni ingresso.</p>'+
-  '<div class="paGrp">Special teams e palle inattive</div><p class="paNota">5 contro 4: i 5 di movimento del power play (il portiere esce). 4 contro 5: i 3 migliori difensori (il portiere resta). Palla inattiva: chi deve entrare per quello schema.</p><div data-l></div><div class="paBar" style="margin-top:8px"><button data-add>+ Aggiungi</button></div><div class="dlgb"><button data-no>Annulla</button><button class="pri" data-ok>Salva</button></div>');
+  '<div class="paGrp">Special teams</div><p class="paNota">5 contro 4: i 5 di movimento del power play (il portiere esce). 4 contro 5: i 3 migliori difensori (il portiere resta). Calci d\'angolo e rimesse laterali li battono i giocatori in campo.</p><div data-l></div><div class="paBar" style="margin-top:8px"><button data-add>+ Aggiungi</button></div><div class="dlgb"><button data-no>Annulla</button><button class="pri" data-ok>Salva</button></div>');
  m.querySelector('[data-g]').value=mmss(s.g);m.querySelector('[data-r]').value=mmss(s.r);
  const L=m.querySelector('[data-l]');
- function disegna(){L.innerHTML='';s.presets.forEach((p,i)=>{p.gioc=p.gioc||[];const d=el('<div class="paC" style="margin-top:8px"><div class="paBar"><input data-n style="flex:1;min-width:180px"><select data-t>'+Object.keys(TIPST).map(k=>'<option value="'+k+'"'+(p.tipo===k?' selected':'')+'>'+TIPST[k][1]+'</option>').join('')+'</select><button data-del style="color:#c0262d">Elimina</button></div><div class="paChk">'+R.map(r=>'<label><input type="checkbox" value="'+esc(r.n)+'"'+(p.gioc.includes(r.n)?' checked':'')+'>'+esc((r.num?r.num+' ':'')+r.n)+'</label>').join('')+'</div></div>');
+ function disegna(){L.innerHTML='';s.presets.forEach((p,i)=>{p.gioc=p.gioc||[];const d=el('<div class="paC" style="margin-top:8px"><div class="paBar"><input data-n style="flex:1;min-width:180px"><select data-t>'+Object.keys(TIPST).filter(k=>k!=='pi').map(k=>'<option value="'+k+'"'+(p.tipo===k?' selected':'')+'>'+TIPST[k][1]+'</option>').join('')+'</select><button data-del style="color:#c0262d">Elimina</button></div><div class="paChk">'+R.map(r=>'<label><input type="checkbox" value="'+esc(r.n)+'"'+(p.gioc.includes(r.n)?' checked':'')+'>'+esc((r.num?r.num+' ':'')+r.n)+'</label>').join('')+'</div></div>');
    d.querySelector('[data-n]').value=p.nome||'';d.querySelector('[data-n]').oninput=e=>p.nome=e.target.value;d.querySelector('[data-t]').onchange=e=>p.tipo=e.target.value;d.querySelector('[data-del]').onclick=()=>{s.presets.splice(i,1);disegna();};
    d.querySelectorAll('.paChk input').forEach(x=>x.onchange=()=>{if(x.checked){if(p.gioc.length>=5){x.checked=false;alert('Al massimo 5 giocatori');return;}p.gioc.push(x.value);}else p.gioc=p.gioc.filter(z=>z!==x.value);});
    L.appendChild(d);if(apri===p.id)setTimeout(()=>{d.scrollIntoView({block:'center'});d.style.outline='3px solid #7048e8';},60);});}
  disegna();
- m.querySelector('[data-add]').onclick=()=>{s.presets.push({id:nid('ps'),nome:'Nuovo schema',tipo:'pi',gioc:[]});disegna();};
+ m.querySelector('[data-add]').onclick=()=>{s.presets.push({id:nid('ps'),nome:'Nuovo schema',tipo:'al',gioc:[]});disegna();};
  m.querySelector('[data-no]').onclick=chiudi;
  m.querySelector('[data-ok]').onclick=async()=>{const g=daMmss(m.querySelector('[data-g]').value),r=daMmss(m.querySelector('[data-r]').value);if(!g||!r||r<=g){alert('Scrivi le soglie come 2:30 e 3:30 (il rosso dopo il giallo)');return;}
   try{await salva('garaSet','garaSet','Impostazioni partita',{g,r,presets:s.presets.map(p=>({id:p.id,nome:String(p.nome||'').trim()||'Senza nome',tipo:p.tipo||'al',gioc:p.gioc||[]}))});avviso('Impostazioni salvate');chiudi();render();}catch(e){alert('Non salvato, riprova');}};}
@@ -3407,7 +3408,7 @@ function rLive(b){if(!G.via||G.prep)return rPrep(b);
   '<div class="gaCl"><div><div class="per" data-per></div><div class="ora" data-ora></div><div class="per" data-gioc></div><div class="per" style="font-weight:500;font-size:12px">⌨ barra spaziatrice o pedale/telecomando Bluetooth = PLAY/STOP</div></div><button class="pri go" data-go></button><button data-cor>Correggi tempo</button><button data-to>⏱ Time-out</button><button data-fine></button></div>'+
   '<p class="paNota" data-hint style="text-align:center;margin:0 0 4px;font-size:14px"></p>'+
   '<div class="gaZ">In campo</div><div class="gaF" data-campo></div>'+
-  '<div class="gaZ">Special teams e palle inattive</div><div class="gaST" data-st></div><div data-stx></div>'+
+  '<div class="gaZ">Special teams</div><div class="gaST" data-st></div><div data-stx></div>'+
   '<div class="gaZ">Azioni</div><div class="gaA">'+AZ.map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'+
   '<div class="gaZ">In panchina</div><div class="gaF" data-pan></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Quartetti <small>rendimento di ogni combinazione di giocatori di movimento · evidenziato quello in campo</small></h3><div data-qt></div></div>'+
