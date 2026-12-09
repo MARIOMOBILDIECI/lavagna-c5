@@ -3180,6 +3180,7 @@ function edRil(r,G){r=copia(r);const {m,chiudi}=modale('<h2>Rilevazione</h2><div
 .gaP .qk.qa.q9{grid-template-columns:repeat(5,1fr)}
 /* (09/12/2026) quintetto in campo: carte e icone grandi, con la scritta sotto l'emoticon */
 .gaF.gaIn{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+@media (min-width:700px){.gaF.gaIn{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.gaIn .gaP{padding:8px 6px 8px 12px}}
 .gaP .qk.qa button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .gaP .qk.qa .ic{font-size:17px;line-height:1}.gaP .qk.qa .lb{display:none}
 .gaIn .gaP .qk.qa{gap:5px;margin-top:8px}
@@ -3187,6 +3188,8 @@ function edRil(r,G){r=copia(r);const {m,chiudi}=modale('<h2>Rilevazione</h2><div
 .gaIn .gaP .qk.qa button{min-height:62px;padding:4px 2px}
 .gaIn .gaP .qk.qa .ic{font-size:30px}
 .gaIn .gaP .qk.qa .lb{display:block;font-size:11.5px;font-weight:700;line-height:1.1;text-align:center;white-space:normal}
+@media (max-width:1200px){.gaIn .gaP .qk.qa.q9{gap:3px}.gaIn .gaP .qk.qa.q9 .ic{font-size:22px}.gaIn .gaP .qk.qa.q9 .lb{font-size:9.5px}}
+@media (min-width:700px) and (max-width:1000px){.gaIn .gaP .qk.qa{grid-template-columns:repeat(2,1fr)}.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(3,1fr)}.gaIn .gaP .qk.qa button{min-height:52px}.gaIn .gaP .qk.qa .ic{font-size:24px}.gaIn .gaP .qk.qa .lb{font-size:10.5px}}
 .gaST{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gaST button{min-height:42px}.gaST button.on{background:#7048e8;color:#fff;border-color:#7048e8}
 .gaSit{display:inline-block;margin-top:4px;background:#7048e8;color:#fff;border-radius:20px;padding:2px 10px;font:700 15px Barlow,sans-serif}
 .gaQt td{font-size:13.5px}.gaQt tr.now td{background:#2f9e441f;font-weight:700}
