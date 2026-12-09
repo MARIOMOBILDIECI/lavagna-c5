@@ -1,6 +1,6 @@
 // Lavagna C5: funziona anche senza internet dopo la prima apertura; quando c'e' rete prende sempre la versione nuova
 // l'archivio online (Firebase) ha la sua copia offline: le sue richieste non passano dalla cache
-const C='lavagna-c5-v7';
+const C='lavagna-c5-v8';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
