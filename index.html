@@ -3195,6 +3195,20 @@ function edRil(r,G){r=copia(r);const {m,chiudi}=modale('<h2>Rilevazione</h2><div
 .gaQt td{font-size:13.5px}.gaQt tr.now td{background:#2f9e441f;font-weight:700}
 .gaNet{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}.gaNet.ok{color:#2f9e44}.gaNet.off,.gaNet.err{background:#f08c00;color:#fff}
 body:has(#gara.on) .tpBtn,body:has(#gara.on) .tpSq,body:has(#gara.on) #tut3d{display:none!important}
+/* (09/12/2026) tablet: niente selezione del testo (apriva la ricerca Google) e In campo compatto, il quintetto si vede subito */
+#gara{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#gara input,#gara textarea,#gara [contenteditable]{user-select:text;-webkit-user-select:text}
+@media (pointer:coarse){.gaCl .per[style]{display:none}}
+@media (min-width:700px) and (max-height:900px){
+#gara .gaH{padding:5px 10px;gap:8px}#gara .gaH h2{font-size:20px}#gara .paTab button{min-height:34px;padding:4px 10px}
+#gara .gaB{padding:8px 10px 40px}
+.gaSb{padding:5px 14px;border-radius:10px}.gaSb .ris{font-size:38px}.gaSb .sq{font-size:18px}.gaSb .fl{font-size:12px}
+.gaCl{margin:6px 0 2px;gap:8px}.gaCl .ora{font-size:44px;min-width:120px}.gaCl .per{font-size:13px}
+.gaCl button{min-height:46px;padding:4px 12px;font-size:15px;white-space:nowrap}
+.gaB [data-hint]{font-size:12.5px!important;margin:0 0 2px!important}
+.gaZ{margin:6px 0 4px}
+.gaIn .gaP .nu{font-size:24px}.gaIn .gaP .mi.stint{font-size:21px}
+.gaIn .gaP .qk.qa,.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(3,1fr);gap:3px;margin-top:5px}.gaIn .gaP .qk.qa button{min-height:46px;padding:2px 1px}.gaIn .gaP .qk.qa .ic{font-size:21px}.gaIn .gaP .qk.qa .lb{font-size:10px}.gaIn .gaP{padding:6px 5px 6px 11px}.gaSb{padding:3px 14px}
+}
 </style>
 <script>
 // ---------- PARTITA (07/12/2026): convocati, quintetto, minutaggio live, cambi, eventi, statistiche di gara e di stagione ----------
