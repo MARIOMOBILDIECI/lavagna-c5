@@ -3175,6 +3175,8 @@ function edRil(r,G){r=copia(r);const {m,chiudi}=modale('<h2>Rilevazione</h2><div
 .gaP .mi.stint{font:800 24px 'Barlow Condensed',sans-serif;color:inherit;line-height:1.1}.gaP.sy .mi.stint{color:#e67700}.gaP.sr .mi.stint{color:#e03131}
 .gaP.risk{box-shadow:0 0 0 3px #fd7e14}.gaP.hl{outline:3px dashed #7048e8;outline-offset:2px}.gaP.drag{opacity:.4}.gaP.over{box-shadow:0 0 0 3px #2a6f97}
 .gaP .qk{display:flex;gap:4px;margin-top:6px}.gaP .qk button{min-height:32px;padding:0 6px;font-size:13px;flex:1}
+.gaP .qk.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.gaP .qk.qa button{min-height:34px;padding:0;font-size:17px;line-height:1}
 .gaST{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gaST button{min-height:42px}.gaST button.on{background:#7048e8;color:#fff;border-color:#7048e8}
 .gaSit{display:inline-block;margin-top:4px;background:#7048e8;color:#fff;border-radius:20px;padding:2px 10px;font:700 15px Barlow,sans-serif}
 .gaQt td{font-size:13.5px}.gaQt tr.now td{background:#2f9e441f;font-weight:700}
@@ -3385,8 +3387,11 @@ function testoEv(e){switch(e.t){case 'cambio':return e.out?['🔄','Esce '+e.out
 function carta(n,S,now){const p=S.P[n],c=p.c,RR=RUOLI[c.ruolo],inC=S.campo.includes(n);
  const bd=(p.gol?'⚽'+(p.gol>1?p.gol:''):'')+(p.ff?' F'+p.ff:'')+(p.gia?'🟨':'')+(p.ros?'🟥':''),tot='<div class="mi">totale <b data-tot>'+mmss(p.sec)+'</b>'+(RR?' · '+RR[0]:'')+'</div>';
  const top='<div class="bd">'+bd+'</div><div class="nu">'+esc(c.num||'–')+'</div><div class="no">'+esc(n)+'</div>';
- if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+'<div class="qk"><button data-q="ff" title="Fallo commesso">+ Fallo</button><button data-q="gia" title="Ammonizione">🟨</button></div>';
- return top+'<div class="mi">'+(p.ros?'espulso':p.ult!=null?'fuori da <b data-fu>'+mmss(now-p.ult)+'</b>':'non ancora entrato')+'</div>'+tot;}
+ // (09/12/2026) le azioni del giocatore sono sulla sua icona: un tocco e l'evento è registrato
+ const QB=a=>'<div class="qk qa">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'">'+QT[t][0]+'</button>').join('')+'</div>';
+ if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','tp','tf','pe','ff','fs','gia','ros']:['gol','tp','tf','pe','ff','fs','gia','ros']);
+ return top+'<div class="mi">'+(p.ros?'espulso':p.ult!=null?'fuori da <b data-fu>'+mmss(now-p.ult)+'</b>':'non ancora entrato')+'</div>'+tot+(p.ros?'':QB(['gia','ros']));}
+const QT={gol:['⚽','Gol'],tp:['🎯','Tiro in porta'],tf:['↗','Tiro fuori'],pe:['❌','Palla persa'],par:['🧤','Parata'],ff:['✋','Fallo fatto'],fs:['🤕','Fallo subito'],gia:['🟨','Ammonito'],ros:['🟥','Espulso']};
 function stile(d,n,S,now,Z){const p=S.P[n],inC=S.campo.includes(n),mov=inC&&p.c.ruolo!=='POR'&&!S.fin,st=inC&&p.since!=null?now-p.since:0,pe=Math.min(S.per,2);
  d.classList.toggle('sg',mov&&st<Z.g);d.classList.toggle('sy',mov&&st>=Z.g&&st<Z.r);d.classList.toggle('sr',mov&&st>=Z.r);d.classList.toggle('risk',(S.fn[pe]||0)>=5&&(p.gia>0||p.ff>=2));
  const s=d.querySelector('[data-s]');if(s)s.textContent=mmss(st);const t=d.querySelector('[data-tot]');if(t)t.textContent=mmss(p.sec);const f=d.querySelector('[data-fu]');if(f&&p.ult!=null)f.textContent=mmss(now-p.ult);}
@@ -3409,14 +3414,14 @@ function rLive(b){if(!G.via||G.prep)return rPrep(b);
   '<p class="paNota" data-hint style="text-align:center;margin:0 0 4px;font-size:14px"></p>'+
   '<div class="gaZ">In campo</div><div class="gaF" data-campo></div>'+
   '<div class="gaZ">Special teams</div><div class="gaST" data-st></div><div data-stx></div>'+
-  '<div class="gaZ">Azioni</div><div class="gaA">'+AZ.map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'+
+  '<div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tN','tS','fa'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'+
   '<div class="gaZ">In panchina</div><div class="gaF" data-pan></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Quartetti <small>rendimento di ogni combinazione di giocatori di movimento · evidenziato quello in campo</small></h3><div data-qt></div></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Cronaca <small>l\'ultimo evento è in alto</small></h3><div class="paBar"><button data-undo>↶ Annulla l\'ultimo evento</button><button data-conv>Convocati</button><button data-stat>Statistiche</button></div><div class="gaEv" data-ev></div></div>';
  b.appendChild(c);
  const now=gt(),S=calcola(G,now),conv=(G.conv||[]).slice().sort(ordNum);
  const fai=(n,dove)=>{const p=S.P[n],RR=RUOLI[p.c.ruolo];const d=document.createElement('div');d.className='gaP'+(S.campo.includes(n)?' in':'')+(sel===n?' sel':'')+(p.ros?' esp':'')+(pr&&pr.gioc.includes(n)?' hl':'');d.dataset.n=n;d.style.setProperty('--rc',RR?RR[1]:'#888');d.innerHTML=carta(n,S,now);
-  d.onclick=e=>{const q=e.target.closest('[data-q]');if(q){e.stopPropagation();rapida(n,q.dataset.q);return;}tocca(n);};
+  d.onclick=e=>{const q=e.target.closest('[data-q]');if(q){e.stopPropagation();sel=n;azione(q.dataset.q);return;}tocca(n);};
   if(!p.ros){d.draggable=true;d.ondragstart=e=>{e.dataTransfer.setData('text/plain',n);e.dataTransfer.effectAllowed='move';d.classList.add('drag');};d.ondragend=()=>d.classList.remove('drag');}
   d.ondragover=e=>{e.preventDefault();d.classList.add('over');};d.ondragleave=()=>d.classList.remove('over');
   d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const a=e.dataTransfer.getData('text/plain');if(a&&a!==n&&S.P[a]){sel=a;tocca(n);}};
@@ -3457,7 +3462,7 @@ function aggiorna(){const b=$('gaB'),o=b&&b.querySelector('[data-ora]');if(!o||!
  const go=b.querySelector('[data-go]');go.textContent=S.fin?'Finita':run?'⏸ STOP':scad?'Tempo scaduto':'▶ PLAY';go.disabled=S.fin||(!run&&scad);
  const fi=b.querySelector('[data-fine]');fi.style.display=S.fin?'none':'';fi.textContent='🏁 Fine '+nomePer(S.per);fi.classList.toggle('pri',scad&&!run);
  b.querySelectorAll('.gaP').forEach(d=>{if(S.P[d.dataset.n])stile(d,d.dataset.n,S,now,Z);});
- b.querySelector('[data-hint]').textContent=sel?(S.campo.includes(sel)?'Selezionato '+sel+' (in campo): tocca chi entra dalla panchina, oppure un\'azione':'Selezionato '+sel+' (panchina): tocca chi esce dal campo, oppure un\'azione'):S.campo.length<5&&!S.fin?'In campo sono '+S.campo.length+': tocca un giocatore in panchina per farlo entrare':'Cambio: tocca chi esce e chi entra · Azione: tocca il giocatore e poi l\'azione (o prima l\'azione)';}
+ b.querySelector('[data-hint]').textContent=sel?(S.campo.includes(sel)?'Selezionato '+sel+' (in campo): tocca chi entra dalla panchina, oppure un\'azione':'Selezionato '+sel+' (panchina): tocca chi esce dal campo, oppure un\'azione'):S.campo.length<5&&!S.fin?'In campo sono '+S.campo.length+': tocca un giocatore in panchina per farlo entrare':'Cambio: tocca chi esce e chi entra · Azione: tocca l\'icona sulla carta del giocatore (⚽ gol, 🎯 tiro in porta, ✋ fallo…)';}
 function tocca(n){const S=calcola(G,gt()),inC=S.campo.includes(n),p=S.P[n];
  if(sel===n){sel=null;render();return;}
  if(sel&&S.P[sel]){const sC=S.campo.includes(sel);if(sC!==inC){const out=sC?sel:n,inn=sC?n:sel;if(S.P[inn].ros){alert(inn+' è stato espulso e non può rientrare');sel=null;render();return;}ev({t:'cambio',out,in:inn});sel=null;avviso('Cambio: esce '+out+', entra '+inn);render();return;}}
