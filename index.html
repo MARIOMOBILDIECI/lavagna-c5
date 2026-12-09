@@ -1708,8 +1708,8 @@ const FBV='10.14.1';let FB=null,fbUser=null,fbStop=null,fbProm=null;
 function fbScript(n){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/'+FBV+'/firebase-'+n+'-compat.js';s.onload=ok;s.onerror=()=>{s.remove();ko(new Error('rete'));};document.head.appendChild(s);});}
 function fbCarica(){if(!fbProm){fbProm=(async()=>{
   if(!window.firebase||!firebase.firestore){await fbScript('app');await fbScript('auth');await fbScript('firestore');}
-  if(!firebase.apps.length)firebase.initializeApp(FBCFG);const fs=firebase.firestore();
-  try{fs.settings({ignoreUndefinedProperties:true});}catch(e){}
+  if(!firebase.apps.length)firebase.initializeApp(FBCFG);try{firebase.firestore.setLogLevel('error');}catch(e){}const fs=firebase.firestore();
+  try{fs.settings({ignoreUndefinedProperties:true,merge:true});}catch(e){}
   try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}
   FB={auth:firebase.auth(),fs};FB.auth.onAuthStateChanged(fbStato);
   try{await FB.auth.getRedirectResult();}catch(e){}
