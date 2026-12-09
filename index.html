@@ -3177,6 +3177,7 @@ function edRil(r,G){r=copia(r);const {m,chiudi}=modale('<h2>Rilevazione</h2><div
 .gaP .qk{display:flex;gap:4px;margin-top:6px}.gaP .qk button{min-height:32px;padding:0 6px;font-size:13px;flex:1}
 .gaP .qk.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
 .gaP .qk.qa button{min-height:34px;padding:0;font-size:17px;line-height:1}
+.gaP .qk.qa.q9{grid-template-columns:repeat(5,1fr)}
 .gaST{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gaST button{min-height:42px}.gaST button.on{background:#7048e8;color:#fff;border-color:#7048e8}
 .gaSit{display:inline-block;margin-top:4px;background:#7048e8;color:#fff;border-radius:20px;padding:2px 10px;font:700 15px Barlow,sans-serif}
 .gaQt td{font-size:13.5px}.gaQt tr.now td{background:#2f9e441f;font-weight:700}
@@ -3388,7 +3389,7 @@ function carta(n,S,now){const p=S.P[n],c=p.c,RR=RUOLI[c.ruolo],inC=S.campo.inclu
  const bd=(p.gol?'⚽'+(p.gol>1?p.gol:''):'')+(p.ff?' F'+p.ff:'')+(p.gia?'🟨':'')+(p.ros?'🟥':''),tot='<div class="mi">totale <b data-tot>'+mmss(p.sec)+'</b>'+(RR?' · '+RR[0]:'')+'</div>';
  const top='<div class="bd">'+bd+'</div><div class="nu">'+esc(c.num||'–')+'</div><div class="no">'+esc(n)+'</div>';
  // (09/12/2026) le azioni del giocatore sono sulla sua icona: un tocco e l'evento è registrato
- const QB=a=>'<div class="qk qa">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'">'+QT[t][0]+'</button>').join('')+'</div>';
+ const QB=a=>'<div class="qk qa'+(a.length>8?' q9':'')+'">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'">'+QT[t][0]+'</button>').join('')+'</div>';
  if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','tp','tf','pe','ff','fs','gia','ros']:['gol','tp','tf','pe','ff','fs','gia','ros']);
  return top+'<div class="mi">'+(p.ros?'espulso':p.ult!=null?'fuori da <b data-fu>'+mmss(now-p.ult)+'</b>':'non ancora entrato')+'</div>'+tot+(p.ros?'':QB(['gia','ros']));}
 const QT={gol:['⚽','Gol'],tp:['🎯','Tiro in porta'],tf:['↗','Tiro fuori'],pe:['❌','Palla persa'],par:['🧤','Parata'],ff:['✋','Fallo fatto'],fs:['🤕','Fallo subito'],gia:['🟨','Ammonito'],ros:['🟥','Espulso']};
@@ -3475,7 +3476,10 @@ function scegli(tit,S,esclu,extra){return new Promise(res=>{const {m,chiudi}=mod
   let fatto=false;const fine=v=>{if(fatto)return;fatto=true;chiudi();res(v);};
   m.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>fine(x.dataset.n));m.querySelector('[data-no]').onclick=()=>fine(null);if(m.querySelector('[data-x]'))m.querySelector('[data-x]').onclick=()=>fine('');
   m.parentNode.addEventListener('click',e=>{if(e.target===m.parentNode)fine(null);});});}
-async function azione(t){const S=calcola(G,gt());
+// (09/12/2026) come nel futsal vero il cronometro si ferma da solo su gol, tiro fuori, falli e cartellini
+const FERMA=['gol','golS','tf','ff','fs','fa','gia','ros'];
+async function azione(t){const fe=FERMA.includes(t)&&!!(G&&G.clock&&G.clock.run);if(fe)stop();const S=calcola(G,gt());
+ if(fe)setTimeout(()=>avviso('Cronometro fermo: premi ▶ PLAY (o la barra spaziatrice) quando si riprende'),1600);
  if(t==='golS'||t==='fa'||t==='tN'||t==='tS'||(t==='pe'&&!(sel&&S.P[sel]))){ev({t});sel=null;avviso(testoEv({t})[1]);render();return;}
  let n=sel&&S.P[sel]?sel:null;if(!n){n=await scegli(TIT[t],S);if(!n)return;}
  if(t==='gol'){const a=await scegli('Assist per il gol di '+n+'?',calcola(G,gt()),[n],'Nessun assist');if(a===null)return;ev({t,n,ass:a||''});}
