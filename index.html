@@ -3207,7 +3207,7 @@ body:has(#gara.on) .tpBtn,body:has(#gara.on) .tpSq,body:has(#gara.on) #tut3d{dis
 .gaB [data-hint]{font-size:12.5px!important;margin:0 0 2px!important}
 .gaZ{margin:6px 0 4px}
 .gaIn .gaP .nu{font-size:24px}.gaIn .gaP .mi.stint{font-size:21px}
-.gaIn .gaP .qk.qa,.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(3,1fr);gap:3px;margin-top:5px}.gaIn .gaP .qk.qa button{min-height:46px;padding:2px 1px}.gaIn .gaP .qk.qa .ic{font-size:21px}.gaIn .gaP .qk.qa .lb{font-size:10px}.gaIn .gaP{padding:6px 5px 6px 11px}.gaSb{padding:3px 14px}
+.gaIn .gaP .qk.qa,.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(4,1fr);gap:3px;margin-top:5px}.gaIn .gaP .qk.qa button{min-height:46px;padding:2px 1px}.gaIn .gaP .qk.qa .ic{font-size:21px}.gaIn .gaP .qk.qa .lb{font-size:10px}.gaIn .gaP{padding:6px 5px 6px 11px}.gaSb{padding:3px 14px}
 .gaIn .gaP .qk.qa button{min-height:40px}.gaIn .gaP .qk.qa .ic{font-size:19px}
 .gaIn .gaP .mi:not(.stint){display:none}
 .gaF[data-pan]{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}.gaF[data-pan] .gaP{padding:4px 6px 4px 12px}.gaF[data-pan] .gaP .nu{font-size:20px}.gaF[data-pan] .gaP .no{font-size:13px}.gaF[data-pan] .gaP .mi{font-size:12px}
@@ -3277,7 +3277,7 @@ function calcola(g,now){const P={};for(const c of g.conv||[])P[c.n]={c,sec:0,ing
   case 'gol':noi++;if(p)p.gol++;if(e.ass&&P[e.ass])P[e.ass].ass++;campo.forEach(n=>P[n].pm++);if(qk){Q[qk].gf++;Q[qk].tf++;}if(sit)SIT[sit].gf++;break;
   case 'golS':loro++;campo.forEach(n=>{P[n].pm--;if(P[n].c.ruolo==='POR')P[n].gs++;});if(qk){Q[qk].gs++;Q[qk].ts++;}if(sit)SIT[sit].gs++;break;
   case 'tp':case 'tf':if(p)p[e.t]++;if(qk)Q[qk].tf++;break;
-  case 'tN':if(qk)Q[qk].tf++;break;
+  case 'tN':if(p)p.tN=(p.tN||0)+1;if(qk)Q[qk].tf++;break;
   case 'tS':if(qk)Q[qk].ts++;break;
   case 'pe':if(p)p.pe++;if(qk)Q[qk].pp++;break;
   case 'sit':if(sit)SIT[sit].sec+=Math.max(0,e.gt-sit0);sit=e.k||null;sit0=e.gt;if(sit)SIT[sit].n++;break;
@@ -3425,19 +3425,19 @@ function rPrep(b){const R=rosa(),ini=(G.eventi||[]).length>0,conv=G.conv||(G.con
 
 // ---------- IN CAMPO ----------
 const AZ=[['gol','⚽ Gol'],['golS','🥅 Gol subito'],['tp','🎯 Tiro in porta'],['tf','↗ Tiro fuori'],['tN','+ Tiro fatto'],['tS','+ Tiro subito'],['pe','❌ Palla persa'],['par','🧤 Parata'],['ff','✋ Fallo fatto'],['fs','🤕 Fallo subito'],['fa','Fallo avversario'],['gia','🟨 Ammonito'],['ros','🟥 Espulso']];
-const TIT={gol:'Chi ha segnato?',tp:'Tiro in porta di…',tf:'Tiro fuori di…',par:'Parata di…',ff:'Fallo fatto da…',fs:'Fallo subito da…',gia:'Chi è ammonito?',ros:'Chi è espulso?'};
+const TIT={gol:'Chi ha segnato?',ti:'Chi ha tirato?',tp:'Tiro in porta di…',tf:'Tiro fuori di…',par:'Parata di…',ff:'Fallo fatto da…',fs:'Fallo subito da…',gia:'Chi è ammonito?',ros:'Chi è espulso?'};
 function testoEv(e){switch(e.t){case 'cambio':return e.out?['🔄','Esce '+e.out+', entra '+e.in]:['➕','Entra '+e.in];case 'gol':return ['⚽','GOL di '+e.n+(e.ass?' (assist '+e.ass+')':'')];case 'golS':return ['🥅','Gol subito'];
  case 'tp':return ['🎯','Tiro in porta – '+e.n];case 'tf':return ['↗','Tiro fuori – '+e.n];case 'par':return ['🧤','Parata – '+e.n];case 'ff':return ['✋','Fallo fatto – '+e.n];case 'fs':return ['🤕','Fallo subito – '+e.n];case 'fa':return ['✋','Fallo dell\'avversario'];
- case 'tN':return ['➕','Tiro fatto'];case 'tS':return ['⚠','Tiro subito'];case 'pe':return ['❌','Palla persa'+(e.n?' – '+e.n:'')];case 'sit':return ['👥',e.k?'Inizio '+TIPST[e.k][1]:'Fine '+(e.da&&TIPST[e.da]?TIPST[e.da][1]:'situazione speciale')];
+ case 'tN':return ['➕','Tiro fatto'+(e.n?' – '+e.n:'')];case 'tS':return ['⚠','Tiro subito'];case 'pe':return ['❌','Palla persa'+(e.n?' – '+e.n:'')];case 'sit':return ['👥',e.k?'Inizio '+TIPST[e.k][1]:'Fine '+(e.da&&TIPST[e.da]?TIPST[e.da][1]:'situazione speciale')];
  case 'gia':return ['🟨','Ammonito '+e.n];case 'ros':return ['🟥','Espulso '+e.n];case 'to':return ['⏱','Time-out'];case 'fine':return ['🏁','Fine '+nomePer(e.per)];}return ['•',e.t];}
 function carta(n,S,now){const p=S.P[n],c=p.c,RR=RUOLI[c.ruolo],inC=S.campo.includes(n);
  const bd=(p.gol?'⚽'+(p.gol>1?p.gol:''):'')+(p.ff?' F'+p.ff:'')+(p.gia?'🟨':'')+(p.ros?'🟥':''),tot='<div class="mi">totale <b data-tot>'+mmss(p.sec)+'</b>'+(RR?' · '+RR[0]:'')+'</div>';
  const top='<div class="bd">'+bd+'</div><div class="nu">'+esc(c.num||'–')+'</div><div class="no">'+esc(n)+'</div>';
  // (09/12/2026) le azioni del giocatore sono sulla sua icona: un tocco e l'evento è registrato
  const QB=a=>'<div class="qk qa'+(a.length>8?' q9':'')+'">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'"><span class="ic">'+QT[t][0]+'</span><span class="lb">'+QT[t][2]+'</span></button>').join('')+'</div>';
- if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','tp','tf','pe','ff','fs','gia','ros']:['gol','tp','tf','pe','ff','fs','gia','ros']);
+ if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','ti','tp','tf','pe','ff','fs','gia','ros']:['gol','ti','tp','tf','pe','ff','fs','gia','ros']);
  return top+'<div class="mi">'+(p.ros?'espulso':p.ult!=null?'fuori da <b data-fu>'+mmss(now-p.ult)+'</b>':'non ancora entrato')+'</div>'+tot+(p.ros?'':QB(['gia','ros']));}
-const QT={gol:['⚽','Gol','Gol'],tp:['🎯','Tiro in porta','In porta'],tf:['↗','Tiro fuori','Fuori'],pe:['❌','Palla persa','Persa'],par:['🧤','Parata','Parata'],ff:['✋','Fallo fatto','Fallo fatto'],fs:['🤕','Fallo subito','Fallo subito'],gia:['🟨','Ammonito','Giallo'],ros:['🟥','Espulso','Rosso']};
+const QT={gol:['⚽','Gol','Gol'],ti:['👟','Tiro (il tempo continua)','Tiro'],tp:['🎯','Tiro in porta','In porta'],tf:['↗','Tiro fuori','Fuori'],pe:['❌','Palla persa','Persa'],par:['🧤','Parata','Parata'],ff:['✋','Fallo fatto','Fallo fatto'],fs:['🤕','Fallo subito','Fallo subito'],gia:['🟨','Ammonito','Giallo'],ros:['🟥','Espulso','Rosso']};
 function stile(d,n,S,now,Z){const p=S.P[n],inC=S.campo.includes(n),mov=inC&&p.c.ruolo!=='POR'&&!S.fin,st=inC&&p.since!=null?now-p.since:0,pe=Math.min(S.per,2);
  d.classList.toggle('sg',mov&&st<Z.g);d.classList.toggle('sy',mov&&st>=Z.g&&st<Z.r);d.classList.toggle('sr',mov&&st>=Z.r);d.classList.toggle('risk',(S.fn[pe]||0)>=5&&(p.gia>0||p.ff>=2));
  const s=d.querySelector('[data-s]');if(s)s.textContent=mmss(st);const t=d.querySelector('[data-tot]');if(t)t.textContent=mmss(p.sec);const f=d.querySelector('[data-fu]');if(f&&p.ult!=null)f.textContent=mmss(now-p.ult);}
@@ -3459,7 +3459,7 @@ function rLive(b){if(!G.via||G.prep)return rPrep(b);
   '<div class="gaCl"><div><div class="per" data-per></div><div class="ora" data-ora></div><div class="per" data-gioc></div><div class="per" style="font-weight:500;font-size:12px">⌨ barra spaziatrice o pedale/telecomando Bluetooth = PLAY/STOP</div></div><button class="pri go" data-go></button><button data-cor>Correggi tempo</button><button data-to>⏱ Time-out</button><button data-fine></button></div>'+
   '<p class="paNota" data-hint style="text-align:center;margin:0 0 4px;font-size:14px"></p>'+
   '<div class="gaZ">In campo</div><div class="gaF gaIn" data-campo></div>'+
-  '<div class="gaAz"><div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tN','tS','fa'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>'+
+  '<div class="gaAz"><div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tS','fa'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>'+
   '<div class="gaZ">In panchina <small style="text-transform:none;font-weight:500">· per il cambio tocca chi esce e poi chi entra</small></div><div class="gaF" data-pan></div>'+
   '<div class="gaZ">Special teams</div><div class="gaST" data-st></div><div data-stx></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Quartetti <small>rendimento di ogni combinazione di giocatori di movimento · evidenziato quello in campo</small></h3><div data-qt></div></div>'+
@@ -3528,6 +3528,7 @@ async function azione(t){const fe=FERMA.includes(t)&&!!(G&&G.clock&&G.clock.run)
  if(fe)setTimeout(()=>avviso('Cronometro fermo: premi ▶ PLAY (o la barra spaziatrice) quando si riprende'),1600);
  if(t==='golS'||t==='fa'||t==='tN'||t==='tS'||(t==='pe'&&!(sel&&S.P[sel]))){ev({t});sel=null;avviso(testoEv({t})[1]);render();return;}
  let n=sel&&S.P[sel]?sel:null;if(!n){n=await scegli(TIT[t],S);if(!n)return;}
+ if(t==='ti'){ev({t:'tN',n});sel=null;avviso('Tiro di '+n+' – il tempo continua');render();return;}
  if(t==='gol'){const a=await scegli('Assist per il gol di '+n+'?',calcola(G,gt()),[n],'Nessun assist');if(a===null)return;ev({t,n,ass:a||''});}
  else ev({t,n});
  if(t==='ros')avviso(n+' espulso: si gioca in 4 finché non entra un compagno');else avviso(testoEv({t,n})[1]);
