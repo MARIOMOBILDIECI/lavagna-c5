@@ -3209,6 +3209,8 @@ body:has(#gara.on) .tpBtn,body:has(#gara.on) .tpSq,body:has(#gara.on) #tut3d{dis
 .gaIn .gaP .nu{font-size:24px}.gaIn .gaP .mi.stint{font-size:21px}
 .gaIn .gaP .qk.qa,.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(4,1fr);gap:3px;margin-top:5px}.gaIn .gaP .qk.qa button{min-height:46px;padding:2px 1px}.gaIn .gaP .qk.qa .ic{font-size:21px}.gaIn .gaP .qk.qa .lb{font-size:10px}.gaIn .gaP{padding:6px 5px 6px 11px}.gaSb{padding:3px 14px}
 .gaIn .gaP .qk.qa button{min-height:40px}.gaIn .gaP .qk.qa .ic{font-size:19px}
+.gaIn .gaP .qk.qa,.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(3,1fr)}.gaIn .gaP .qk.qa.q10{grid-template-columns:repeat(4,1fr)}
+.gaIn .gaP .qk.qa button{min-height:50px}.gaIn .gaP .qk.qa .ic{font-size:26px}.gaIn .gaP .qk.qa .lb{font-size:10.5px}.gaIn .gaP .qk.qa.q10 .ic{font-size:23px}.gaIn .gaP .qk.qa.q10 .lb{font-size:9px}
 .gaIn .gaP .mi:not(.stint){display:none}
 .gaF[data-pan]{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}.gaF[data-pan] .gaP{padding:4px 6px 4px 12px}.gaF[data-pan] .gaP .nu{font-size:20px}.gaF[data-pan] .gaP .no{font-size:13px}.gaF[data-pan] .gaP .mi{font-size:12px}
 #gara .gaB{padding-top:4px}.gaZ{margin:3px 0 3px}.gaIn .gaP .mi.stint{position:absolute;right:8px;top:5px}.gaIn .gaP .bd{right:auto;left:46px}
@@ -3226,6 +3228,8 @@ body:has(#gara.on) .tpBtn,body:has(#gara.on) .tpSq,body:has(#gara.on) #tut3d{dis
 .gaLv [data-e=golS]{border-color:#e03131;color:#c92a2a}.gaLv [data-e=tS]{border-color:#f08c00;color:#d9480f}.gaLv [data-e=tN]{border-color:#2f9e44;color:#2b8a3e}
 .gaSb .gaOra .per[style]{display:none}.gaSb .gaOra{flex:none;display:flex;align-items:baseline;gap:7px;margin-left:14px;padding-left:14px;border-left:1px solid #ffffff40}.gaSb .gaOra .per{color:#c5d3e0;font-size:12px}.gaSb .gaOra .ora{color:#fff;font-size:30px}.gaSb .gaOra .ora.run{color:#69db7c}
 .gaTab>.gaCl{margin:6px 0 0;justify-content:space-between;gap:5px}.gaTab>.gaCl button{flex:1 1 auto;min-height:46px;padding:2px 7px;font-size:13.5px;white-space:nowrap}.gaTab>.gaCl button.go{min-width:96px;flex-grow:1.4}.gaTab>.gaCl [data-e]{font-weight:600}
+.gaTab>.gaCl{gap:4px}.gaTab>.gaCl button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.12;font-size:12.5px;padding:2px 3px}.gaTab>.gaCl button.go{flex-grow:1.3;min-width:0;font-size:14px}
+.gaLv [data-e=anN],.gaLv [data-e=laN]{border-color:#2f9e44;color:#2b8a3e}.gaLv [data-e=anC],.gaLv [data-e=laC]{border-color:#e8590c;color:#d9480f}
 .gaAz{display:flex;align-items:center;gap:8px;margin:5px 0 0}.gaAz .gaZ{margin:0;white-space:nowrap}.gaAz .gaZ small{display:none}.gaA{flex-wrap:nowrap;gap:5px}.gaA button{min-height:40px;padding:2px 12px;font-size:14px;font-weight:600}
 }
 </style>
@@ -3424,17 +3428,17 @@ function rPrep(b){const R=rosa(),ini=(G.eventi||[]).length>0,conv=G.conv||(G.con
  b.appendChild(c);}
 
 // ---------- IN CAMPO ----------
-const AZ=[['gol','⚽ Gol'],['golS','🥅 Gol subito'],['tp','🎯 Tiro in porta'],['tf','↗ Tiro fuori'],['tN','+ Tiro fatto'],['tS','+ Tiro subito'],['pe','❌ Palla persa'],['par','🧤 Parata'],['ff','✋ Fallo fatto'],['fs','🤕 Fallo subito'],['fa','Fallo avversario'],['gia','🟨 Ammonito'],['ros','🟥 Espulso']];
+const AZ=[['gol','⚽ Gol'],['golS','🥅 Gol subito'],['tp','🎯 Tiro in porta'],['tf','↗ Tiro fuori'],['tN','+ Tiro fatto'],['tS','+ Tiro subito'],['pe','❌ Palla persa'],['par','🧤 Parata'],['ff','✋ Fallo fatto'],['fs','🤕 Fallo subito'],['fa','Fallo avversario'],['anN','⛳ Angolo a favore'],['anC','⛳ Angolo contro'],['laN','↔ Laterale a favore'],['laC','↔ Laterale contro'],['gia','🟨 Ammonito'],['ros','🟥 Espulso']];
 const TIT={gol:'Chi ha segnato?',ti:'Chi ha tirato?',tp:'Tiro in porta di…',tf:'Tiro fuori di…',par:'Parata di…',ff:'Fallo fatto da…',fs:'Fallo subito da…',gia:'Chi è ammonito?',ros:'Chi è espulso?'};
 function testoEv(e){switch(e.t){case 'cambio':return e.out?['🔄','Esce '+e.out+', entra '+e.in]:['➕','Entra '+e.in];case 'gol':return ['⚽','GOL di '+e.n+(e.ass?' (assist '+e.ass+')':'')];case 'golS':return ['🥅','Gol subito'];
  case 'tp':return ['🎯','Tiro in porta – '+e.n];case 'tf':return ['↗','Tiro fuori – '+e.n];case 'par':return ['🧤','Parata – '+e.n];case 'ff':return ['✋','Fallo fatto – '+e.n];case 'fs':return ['🤕','Fallo subito – '+e.n];case 'fa':return ['✋','Fallo dell\'avversario'];
- case 'tN':return ['➕','Tiro fatto'+(e.n?' – '+e.n:'')];case 'tS':return ['⚠','Tiro subito'];case 'pe':return ['❌','Palla persa'+(e.n?' – '+e.n:'')];case 'sit':return ['👥',e.k?'Inizio '+TIPST[e.k][1]:'Fine '+(e.da&&TIPST[e.da]?TIPST[e.da][1]:'situazione speciale')];
+ case 'tN':return ['➕','Tiro fatto'+(e.n?' – '+e.n:'')];case 'anN':return ['⛳','Angolo a favore'];case 'anC':return ['⛳','Angolo contro'];case 'laN':return ['↔','Laterale a favore'];case 'laC':return ['↔','Laterale contro'];case 'tS':return ['⚠','Tiro subito'];case 'pe':return ['❌','Palla persa'+(e.n?' – '+e.n:'')];case 'sit':return ['👥',e.k?'Inizio '+TIPST[e.k][1]:'Fine '+(e.da&&TIPST[e.da]?TIPST[e.da][1]:'situazione speciale')];
  case 'gia':return ['🟨','Ammonito '+e.n];case 'ros':return ['🟥','Espulso '+e.n];case 'to':return ['⏱','Time-out'];case 'fine':return ['🏁','Fine '+nomePer(e.per)];}return ['•',e.t];}
 function carta(n,S,now){const p=S.P[n],c=p.c,RR=RUOLI[c.ruolo],inC=S.campo.includes(n);
  const bd=(p.gol?'⚽'+(p.gol>1?p.gol:''):'')+(p.ff?' F'+p.ff:'')+(p.gia?'🟨':'')+(p.ros?'🟥':''),tot='<div class="mi">totale <b data-tot>'+mmss(p.sec)+'</b>'+(RR?' · '+RR[0]:'')+'</div>';
  const top='<div class="bd">'+bd+'</div><div class="nu">'+esc(c.num||'–')+'</div><div class="no">'+esc(n)+'</div>';
  // (09/12/2026) le azioni del giocatore sono sulla sua icona: un tocco e l'evento è registrato
- const QB=a=>'<div class="qk qa'+(a.length>8?' q9':'')+'">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'"><span class="ic">'+QT[t][0]+'</span><span class="lb">'+QT[t][2]+'</span></button>').join('')+'</div>';
+ const QB=a=>'<div class="qk qa'+(a.length>8?' q9':'')+(a.length>9?' q10':'')+'">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'"><span class="ic">'+QT[t][0]+'</span><span class="lb">'+QT[t][2]+'</span></button>').join('')+'</div>';
  if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','ti','tp','tf','pe','ff','fs','gia','ros']:['gol','ti','tp','tf','pe','ff','fs','gia','ros']);
  return top+'<div class="mi">'+(p.ros?'espulso':p.ult!=null?'fuori da <b data-fu>'+mmss(now-p.ult)+'</b>':'non ancora entrato')+'</div>'+tot+(p.ros?'':QB(['gia','ros']));}
 const QT={gol:['⚽','Gol','Gol'],ti:['👟','Tiro (il tempo continua)','Tiro'],tp:['🎯','Tiro in porta','In porta'],tf:['↗','Tiro fuori','Fuori'],pe:['❌','Palla persa','Persa'],par:['🧤','Parata','Parata'],ff:['✋','Fallo fatto','Fallo fatto'],fs:['🤕','Fallo subito','Fallo subito'],gia:['🟨','Ammonito','Giallo'],ros:['🟥','Espulso','Rosso']};
@@ -3459,7 +3463,7 @@ function rLive(b){if(!G.via||G.prep)return rPrep(b);
   '<div class="gaCl"><div><div class="per" data-per></div><div class="ora" data-ora></div><div class="per" data-gioc></div><div class="per" style="font-weight:500;font-size:12px">⌨ barra spaziatrice o pedale/telecomando Bluetooth = PLAY/STOP</div></div><button class="pri go" data-go></button><button data-cor>Correggi tempo</button><button data-to>⏱ Time-out</button><button data-fine></button></div>'+
   '<p class="paNota" data-hint style="text-align:center;margin:0 0 4px;font-size:14px"></p>'+
   '<div class="gaZ">In campo</div><div class="gaF gaIn" data-campo></div>'+
-  '<div class="gaAz"><div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tS','fa'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>'+
+  '<div class="gaAz"><div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tS','fa','anN','anC','laN','laC'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>'+
   '<div class="gaZ">In panchina <small style="text-transform:none;font-weight:500">· per il cambio tocca chi esce e poi chi entra</small></div><div class="gaF" data-pan></div>'+
   '<div class="gaZ">Special teams</div><div class="gaST" data-st></div><div data-stx></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Quartetti <small>rendimento di ogni combinazione di giocatori di movimento · evidenziato quello in campo</small></h3><div data-qt></div></div>'+
@@ -3523,10 +3527,10 @@ function scegli(tit,S,esclu,extra){return new Promise(res=>{const {m,chiudi}=mod
   m.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>fine(x.dataset.n));m.querySelector('[data-no]').onclick=()=>fine(null);if(m.querySelector('[data-x]'))m.querySelector('[data-x]').onclick=()=>fine('');
   m.parentNode.addEventListener('click',e=>{if(e.target===m.parentNode)fine(null);});});}
 // (09/12/2026) come nel futsal vero il cronometro si ferma da solo su gol, tiro fuori, falli e cartellini
-const FERMA=['gol','golS','tf','ff','fs','fa','gia','ros'];
+const FERMA=['gol','golS','tf','ff','fs','fa','gia','ros','anN','anC','laN','laC'];
 async function azione(t){const fe=FERMA.includes(t)&&!!(G&&G.clock&&G.clock.run);if(fe)stop();const S=calcola(G,gt());
  if(fe)setTimeout(()=>avviso('Cronometro fermo: premi ▶ PLAY (o la barra spaziatrice) quando si riprende'),1600);
- if(t==='golS'||t==='fa'||t==='tN'||t==='tS'||(t==='pe'&&!(sel&&S.P[sel]))){ev({t});sel=null;avviso(testoEv({t})[1]);render();return;}
+ if(t==='golS'||t==='fa'||t==='tN'||t==='tS'||['anN','anC','laN','laC'].includes(t)||(t==='pe'&&!(sel&&S.P[sel]))){ev({t});sel=null;avviso(testoEv({t})[1]);render();return;}
  let n=sel&&S.P[sel]?sel:null;if(!n){n=await scegli(TIT[t],S);if(!n)return;}
  if(t==='ti'){ev({t:'tN',n});sel=null;avviso('Tiro di '+n+' – il tempo continua');render();return;}
  if(t==='gol'){const a=await scegli('Assist per il gol di '+n+'?',calcola(G,gt()),[n],'Nessun assist');if(a===null)return;ev({t,n,ass:a||''});}
