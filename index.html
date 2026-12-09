@@ -3223,7 +3223,9 @@ body:has(#gara.on) .tpBtn,body:has(#gara.on) .tpSq,body:has(#gara.on) #tut3d{dis
 .gaLv>.gaCl{margin:6px 0 0;flex-wrap:nowrap;justify-content:center;gap:6px}
 .gaCl>div:first-child{display:flex;align-items:baseline;gap:8px}.gaCl .ora{font-size:34px;min-width:0}.gaCl .per{font-size:12px}
 .gaCl button{min-height:44px;padding:2px 12px;font-size:14px}.gaCl button.go{min-width:110px}
-.gaA [data-e=golS]{border-color:#e03131;color:#c92a2a}.gaA [data-e=tS]{border-color:#f08c00;color:#d9480f}.gaA [data-e=tN]{border-color:#2f9e44;color:#2b8a3e}
+.gaLv [data-e=golS]{border-color:#e03131;color:#c92a2a}.gaLv [data-e=tS]{border-color:#f08c00;color:#d9480f}.gaLv [data-e=tN]{border-color:#2f9e44;color:#2b8a3e}
+.gaSb .gaOra .per[style]{display:none}.gaSb .gaOra{flex:none;display:flex;align-items:baseline;gap:7px;margin-left:14px;padding-left:14px;border-left:1px solid #ffffff40}.gaSb .gaOra .per{color:#c5d3e0;font-size:12px}.gaSb .gaOra .ora{color:#fff;font-size:30px}.gaSb .gaOra .ora.run{color:#69db7c}
+.gaTab>.gaCl{margin:6px 0 0;justify-content:space-between;gap:5px}.gaTab>.gaCl button{flex:1 1 auto;min-height:46px;padding:2px 7px;font-size:13.5px;white-space:nowrap}.gaTab>.gaCl button.go{min-width:96px;flex-grow:1.4}.gaTab>.gaCl [data-e]{font-weight:600}
 .gaAz{display:flex;align-items:center;gap:8px;margin:5px 0 0}.gaAz .gaZ{margin:0;white-space:nowrap}.gaAz .gaZ small{display:none}.gaA{flex-wrap:nowrap;gap:5px}.gaA button{min-height:40px;padding:2px 12px;font-size:14px;font-weight:600}
 }
 </style>
@@ -3463,6 +3465,7 @@ function rLive(b){if(!G.via||G.prep)return rPrep(b);
   '<div class="paC" style="margin-top:14px"><h3>Quartetti <small>rendimento di ogni combinazione di giocatori di movimento · evidenziato quello in campo</small></h3><div data-qt></div></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Cronaca <small>l\'ultimo evento è in alto</small></h3><div class="paBar"><button data-undo>↶ Annulla l\'ultimo evento</button><button data-conv>Convocati</button><button data-stat>Statistiche</button></div><div class="gaEv" data-ev></div></div>';
  b.appendChild(c);
+ if(matchMedia('(min-width:700px) and (max-height:900px)').matches){const sb=c.querySelector('.gaSb'),cl=c.querySelector('.gaCl'),ck=cl.firstElementChild,az=c.querySelector('.gaAz');ck.classList.add('gaOra');sb.appendChild(ck);az.querySelectorAll('[data-e]').forEach(x=>cl.appendChild(x));az.remove();c.classList.add('gaTab');}
  const now=gt(),S=calcola(G,now),conv=(G.conv||[]).slice().sort(ordNum);
  const fai=(n,dove)=>{const p=S.P[n],RR=RUOLI[p.c.ruolo];const d=document.createElement('div');d.className='gaP'+(S.campo.includes(n)?' in':'')+(sel===n?' sel':'')+(p.ros?' esp':'')+(pr&&pr.gioc.includes(n)?' hl':'');d.dataset.n=n;d.style.setProperty('--rc',RR?RR[1]:'#888');d.innerHTML=carta(n,S,now);
   d.onclick=e=>{const q=e.target.closest('[data-q]');if(q){e.stopPropagation();sel=n;azione(q.dataset.q);return;}tocca(n);};
