@@ -3439,7 +3439,7 @@ function carta(n,S,now){const p=S.P[n],c=p.c,RR=RUOLI[c.ruolo],inC=S.campo.inclu
  const top='<div class="bd">'+bd+'</div><div class="nu">'+esc(c.num||'–')+'</div><div class="no">'+esc(n)+'</div>';
  // (09/12/2026) le azioni del giocatore sono sulla sua icona: un tocco e l'evento è registrato
  const QB=a=>'<div class="qk qa'+(a.length>8?' q9':'')+(a.length>9?' q10':'')+'">'+a.map(t=>'<button data-q="'+t+'" title="'+esc(QT[t][1])+'"><span class="ic">'+QT[t][0]+'</span><span class="lb">'+QT[t][2]+'</span></button>').join('')+'</div>';
- if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','ti','tp','tf','pe','ff','fs','gia','ros']:['gol','ti','tp','tf','pe','ff','fs','gia','ros']);
+ if(inC)return top+'<div class="mi stint" data-s title="Tempo consecutivo in campo">'+mmss(now-p.since)+'</div>'+tot+QB(c.ruolo==='POR'?['par','gol','tp','tf','pe','ff','fs','gia','ros']:['gol','ti','tp','tf','pe','ff','fs','gia','ros']);
  return top+'<div class="mi">'+(p.ros?'espulso':p.ult!=null?'fuori da <b data-fu>'+mmss(now-p.ult)+'</b>':'non ancora entrato')+'</div>'+tot+(p.ros?'':QB(['gia','ros']));}
 const QT={gol:['⚽','Gol','Gol'],ti:['👟','Tiro (il tempo continua)','Tiro'],tp:['🎯','Tiro in porta','In porta'],tf:['↗','Tiro fuori','Fuori'],pe:['❌','Palla persa','Persa'],par:['🧤','Parata','Parata'],ff:['✋','Fallo fatto','Fallo fatto'],fs:['🤕','Fallo subito','Fallo subito'],gia:['🟨','Ammonito','Giallo'],ros:['🟥','Espulso','Rosso']};
 function stile(d,n,S,now,Z){const p=S.P[n],inC=S.campo.includes(n),mov=inC&&p.c.ruolo!=='POR'&&!S.fin,st=inC&&p.since!=null?now-p.since:0,pe=Math.min(S.per,2);
