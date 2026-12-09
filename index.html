@@ -3208,6 +3208,23 @@ body:has(#gara.on) .tpBtn,body:has(#gara.on) .tpSq,body:has(#gara.on) #tut3d{dis
 .gaZ{margin:6px 0 4px}
 .gaIn .gaP .nu{font-size:24px}.gaIn .gaP .mi.stint{font-size:21px}
 .gaIn .gaP .qk.qa,.gaIn .gaP .qk.qa.q9{grid-template-columns:repeat(3,1fr);gap:3px;margin-top:5px}.gaIn .gaP .qk.qa button{min-height:46px;padding:2px 1px}.gaIn .gaP .qk.qa .ic{font-size:21px}.gaIn .gaP .qk.qa .lb{font-size:10px}.gaIn .gaP{padding:6px 5px 6px 11px}.gaSb{padding:3px 14px}
+.gaIn .gaP .qk.qa button{min-height:40px}.gaIn .gaP .qk.qa .ic{font-size:19px}
+.gaIn .gaP .mi:not(.stint){display:none}
+.gaF[data-pan]{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}.gaF[data-pan] .gaP{padding:4px 6px 4px 12px}.gaF[data-pan] .gaP .nu{font-size:20px}.gaF[data-pan] .gaP .no{font-size:13px}.gaF[data-pan] .gaP .mi{font-size:12px}
+#gara .gaB{padding-top:4px}.gaZ{margin:3px 0 3px}.gaIn .gaP .mi.stint{position:absolute;right:8px;top:5px}.gaIn .gaP .bd{right:auto;left:46px}
+.gaF[data-pan] .gaP .mi+.mi,.gaF[data-pan] .gaP .qk{display:none}.gaF[data-pan] .gaP .bd{font-size:11px;top:3px}
+.gaF[data-pan]{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.gaF[data-pan] .gaP .no{font-size:12.5px}.gaF[data-pan] .gaP .mi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gaLv{display:flex;flex-direction:column}.gaLv>*{min-width:0}
+.gaLv>.gaCl{order:1}.gaLv>[data-campo]~*{order:2}
+.gaLv>.gaSb{display:flex;align-items:center;gap:10px;padding:2px 12px;border-radius:8px}
+.gaSb .sq{flex:1;display:flex;align-items:baseline;gap:8px;font-size:16px;white-space:nowrap;overflow:hidden}.gaSb .sq.dx{flex-direction:row-reverse}
+.gaSb .fl{font-size:11px;white-space:nowrap}.gaSb .fl b{font-size:12px}.gaSb .ris{font-size:26px}.gaSb>div[style]{display:flex;align-items:center;gap:6px}
+.gaB [data-hint],.gaCl .per[style],.gaZ small{display:none!important}
+.gaLv>.gaCl{margin:6px 0 0;flex-wrap:nowrap;justify-content:center;gap:6px}
+.gaCl>div:first-child{display:flex;align-items:baseline;gap:8px}.gaCl .ora{font-size:34px;min-width:0}.gaCl .per{font-size:12px}
+.gaCl button{min-height:44px;padding:2px 12px;font-size:14px}.gaCl button.go{min-width:110px}
+.gaA [data-e=golS]{border-color:#e03131;color:#c92a2a}.gaA [data-e=tS]{border-color:#f08c00;color:#d9480f}.gaA [data-e=tN]{border-color:#2f9e44;color:#2b8a3e}
+.gaAz{display:flex;align-items:center;gap:8px;margin:5px 0 0}.gaAz .gaZ{margin:0;white-space:nowrap}.gaAz .gaZ small{display:none}.gaA{flex-wrap:nowrap;gap:5px}.gaA button{min-height:40px;padding:2px 12px;font-size:14px;font-weight:600}
 }
 </style>
 <script>
@@ -3434,15 +3451,15 @@ function schiera(pr){const S=calcola(G,gt()),T=pr.gioc.filter(n=>S.P[n]&&!S.P[n]
 function rapida(n,t){ev({t,n});avviso(testoEv({t,n})[1]);render();}
 let evid=null;
 function rLive(b){if(!G.via||G.prep)return rPrep(b);
- const c=el('<div></div>');
+ const c=el('<div class="gaLv"></div>');
  const set=garaSet(),pr=set.presets.find(p=>p.id===evid)||null;if(!pr)evid=null;
  c.innerHTML='<div class="gaSb"><div class="sq">'+esc(squadra()||'Noi')+'<div class="fl" data-fn></div></div><div style="text-align:center"><div class="ris" data-ris></div><span class="gaSit" data-sit style="display:none"></span></div><div class="sq dx">'+esc(G.avv||'Avversario')+'<div class="fl" data-fa></div></div></div>'+
   '<div class="gaCl"><div><div class="per" data-per></div><div class="ora" data-ora></div><div class="per" data-gioc></div><div class="per" style="font-weight:500;font-size:12px">⌨ barra spaziatrice o pedale/telecomando Bluetooth = PLAY/STOP</div></div><button class="pri go" data-go></button><button data-cor>Correggi tempo</button><button data-to>⏱ Time-out</button><button data-fine></button></div>'+
   '<p class="paNota" data-hint style="text-align:center;margin:0 0 4px;font-size:14px"></p>'+
   '<div class="gaZ">In campo</div><div class="gaF gaIn" data-campo></div>'+
+  '<div class="gaAz"><div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tN','tS','fa'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div></div>'+
+  '<div class="gaZ">In panchina <small style="text-transform:none;font-weight:500">· per il cambio tocca chi esce e poi chi entra</small></div><div class="gaF" data-pan></div>'+
   '<div class="gaZ">Special teams</div><div class="gaST" data-st></div><div data-stx></div>'+
-  '<div class="gaZ">Azioni di squadra <small style="text-transform:none;font-weight:500">· le azioni di ogni giocatore sono sulla sua icona</small></div><div class="gaA">'+AZ.filter(a=>['golS','tN','tS','fa'].includes(a[0])).map(a=>'<button data-e="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'+
-  '<div class="gaZ">In panchina</div><div class="gaF" data-pan></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Quartetti <small>rendimento di ogni combinazione di giocatori di movimento · evidenziato quello in campo</small></h3><div data-qt></div></div>'+
   '<div class="paC" style="margin-top:14px"><h3>Cronaca <small>l\'ultimo evento è in alto</small></h3><div class="paBar"><button data-undo>↶ Annulla l\'ultimo evento</button><button data-conv>Convocati</button><button data-stat>Statistiche</button></div><div class="gaEv" data-ev></div></div>';
  b.appendChild(c);
